@@ -14,6 +14,7 @@ import type * as http_actions_googleSheets from "../http_actions/googleSheets.js
 import type * as http_actions_opendatabot from "../http_actions/opendatabot.js";
 import type * as http_actions_orders from "../http_actions/orders.js";
 import type * as http_actions_products from "../http_actions/products.js";
+import type * as lib_labelPricing from "../lib/labelPricing.js";
 import type * as lib_packingDuration from "../lib/packingDuration.js";
 import type * as lib_pdfFiles from "../lib/pdfFiles.js";
 import type * as lib_printPricing from "../lib/printPricing.js";
@@ -58,6 +59,7 @@ declare const fullApi: ApiFromModules<{
   "http_actions/opendatabot": typeof http_actions_opendatabot;
   "http_actions/orders": typeof http_actions_orders;
   "http_actions/products": typeof http_actions_products;
+  "lib/labelPricing": typeof lib_labelPricing;
   "lib/packingDuration": typeof lib_packingDuration;
   "lib/pdfFiles": typeof lib_pdfFiles;
   "lib/printPricing": typeof lib_printPricing;

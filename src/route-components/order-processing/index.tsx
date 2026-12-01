@@ -176,7 +176,7 @@ const OrderProcessing = ({ orderNumber }: { orderNumber?: string }) => {
     <Tabs key={orderNumber} defaultValue={orderNumber ? 'invoice' : 'processing'} className="flex h-full flex-col gap-0">
       <TabsList className="mx-4 mt-3">
         <TabsTrigger value="processing">Прорахунок</TabsTrigger>
-        <TabsTrigger value="price">Ціна друку</TabsTrigger>
+        <TabsTrigger value="price">Ціна послуг</TabsTrigger>
         <TabsTrigger value="registration">Реєстраційні дані</TabsTrigger>
         <TabsTrigger value="invoice">Рахунок</TabsTrigger>
       </TabsList>

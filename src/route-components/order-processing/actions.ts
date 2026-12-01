@@ -72,9 +72,9 @@ export const useConfirmDeleteInvoice = () => {
   }
 }
 
-export const useUpdatePrintPricing = () =>
+export const useUpdateServicePricing = () =>
   useMutation({
-    mutationFn: useConvexMutation(api.queries.settings.updatePrintPricing),
-    onSuccess: () => toast.success('Ціни друку збережено'),
+    mutationFn: useConvexMutation(api.queries.settings.updateServicePricing),
+    onSuccess: () => toast.success('Ціни послуг збережено'),
     onError: (e: Error) => toast.error(e.message),
   })
