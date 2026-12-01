@@ -16,7 +16,7 @@ Font.registerHyphenationCallback(word => [word])
 export type InvoiceParty = { name: string; code: string }
 
 export type InvoiceData = {
-  supplier:    InvoiceSupplier
+  supplier?:   InvoiceSupplier
   recipient:   InvoiceParty
   payer:       InvoiceParty
   orderNumber: string
@@ -116,14 +116,19 @@ const cellText = (line: InvoiceData['lines'][number], index: number, key: (typeo
 
 const partyLines = (party: InvoiceParty) => [party.name, party.code && `ЄДРПОУ ${party.code}`].filter(Boolean)
 
-const supplierLines = (supplier: InvoiceSupplier) =>
-  [supplier.name, `IBAN: ${supplier.iban}`, `в ${supplier.bank}`, `МФО ${supplier.mfo}`, `ЄДРПОУ: ${supplier.code}`]
+const supplierLines = (supplier?: InvoiceSupplier) => supplier
+  ? [supplier.name, `IBAN: ${supplier.iban}`, `в ${supplier.bank}`, `МФО ${supplier.mfo}`, `ЄДРПОУ: ${supplier.code}`]
+  : []
+
+// «№ 12 від 01.12.2026» without the parts left empty.
+const numberAndDate = (orderNumber: string, date: string) =>
+  [orderNumber && `№ ${orderNumber}`, date && `від ${date}`].filter(Boolean).join(' ')
 
 export const InvoicePdf = ({ data }: { data: InvoiceData }) => {
   const { supplier, recipient, payer } = data
 
   return (
-    <Document title={`Рахунок № ${data.orderNumber} від ${data.date}`}>
+    <Document title={`Рахунок ${numberAndDate(data.orderNumber, data.date)}`.trim()}>
       <Page size="A4" style={styles.page}>
         <Party
           label="Постачальник"
@@ -136,10 +141,10 @@ export const InvoicePdf = ({ data }: { data: InvoiceData }) => {
         />
 
         <View style={styles.titleRow}>
-          <Text style={styles.title}>{`Рахунок по замовленню № ${data.orderNumber}`}</Text>
+          <Text style={styles.title}>{data.orderNumber ? `Рахунок по замовленню № ${data.orderNumber}` : 'Рахунок'}</Text>
           {!!data.contract && <Text style={styles.contract}>{data.contract}</Text>}
         </View>
-        <Text style={styles.date}>{`від ${data.date}`}</Text>
+        {!!data.date && <Text style={styles.date}>{`від ${data.date}`}</Text>}
 
         <ItemsTable data={data} cellStyle={styles.cell} />
 
@@ -181,16 +186,16 @@ const BoxRow = ({ label, lines, bold }: { label: string; lines: string[]; bold?:
 
 // Видаткова накладна — from the same data as the invoice; the buyer is its recipient.
 export const WaybillPdf = ({ data }: { data: InvoiceData }) => (
-  <Document title={`Видаткова накладна № ${data.orderNumber} від ${data.date}`}>
+  <Document title={`Видаткова накладна ${numberAndDate(data.orderNumber, data.date)}`.trim()}>
     <Page size="A4" style={styles.page}>
       <View style={waybillStyles.title}>
-        <Text style={{ flex: 1 }}>{`Видаткова накладна № ${data.orderNumber} від ${data.date}`}</Text>
+        <Text style={{ flex: 1 }}>{`Видаткова накладна ${numberAndDate(data.orderNumber, data.date)}`.trim()}</Text>
       </View>
 
       <View style={waybillStyles.box}>
         <BoxRow label="Постачальник:" lines={supplierLines(data.supplier)} />
         <BoxRow label="Покупець:" lines={partyLines(data.recipient)} />
-        <BoxRow label="Розр. док.:" lines={[`рахунок на оплату № ${data.invoiceRef?.orderNumber ?? data.orderNumber} від ${data.invoiceRef?.date ?? data.date}`]} bold />
+        <BoxRow label="Розр. док.:" lines={[`рахунок на оплату ${numberAndDate(data.invoiceRef?.orderNumber ?? data.orderNumber, data.invoiceRef?.date ?? data.date)}`.trim()]} bold />
       </View>
 
       <ItemsTable data={data} cellStyle={waybillStyles.cell} />
@@ -200,7 +205,7 @@ export const WaybillPdf = ({ data }: { data: InvoiceData }) => (
       <View style={waybillStyles.signs} wrap={false}>
         <View style={waybillStyles.sign}>
           <Text>Передав(ла):</Text>
-          <Text>{data.supplier.name}</Text>
+          <Text>{data.supplier?.name ?? ''}</Text>
         </View>
         <View style={waybillStyles.sign}>
           <Text>Отримав(ла):</Text>
