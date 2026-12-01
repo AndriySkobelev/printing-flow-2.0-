@@ -193,14 +193,15 @@ const invoicePartyV = v.object({ name: v.string(), code: v.string() })
 
 // Invoices made on the order processing page: the form as filled in, plus the
 // invoice PDF generated from it; its waybills are in `waybills`.
+// Every field may be left empty — an invoice can be made from whatever is known.
 export const invoicesSchema = {
-  supplierId:    v.string(),
+  supplierId:    v.optional(v.string()),
   // Whether the payer was on the single tax when looked up — limits suppliers.
   payerTax:      v.optional(v.union(v.literal('singleTax'), v.literal('other'))),
   payer:         invoicePartyV,
   recipient:     invoicePartyV,
   orderNumber:   v.string(),
-  date:          v.number(),
+  date:          v.optional(v.number()),
   contract:      v.string(),
   lines:         v.array(v.object({ name: v.string(), unit: v.string(), quantity: v.string(), price: v.string() })),
   total:         v.number(),
@@ -217,7 +218,7 @@ const invoicesTable = defineTable(invoicesSchema)
 export const waybillsSchema = {
   invoiceId:   v.id('invoices'),
   orderNumber: v.string(),
-  date:        v.number(),
+  date:        v.optional(v.number()),
   lines:       invoicesSchema.lines,
   total:       v.number(),
   fileId:      v.id('_storage'),

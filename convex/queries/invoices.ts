@@ -90,7 +90,7 @@ export const saveWaybill = mutation({
     invoiceId:   v.id('invoices'),
     storageId:   v.id('_storage'),
     orderNumber: v.string(),
-    date:        v.number(),
+    date:        v.optional(v.number()),
     lines:       invoicesSchema.lines,
     total:       v.number(),
   },

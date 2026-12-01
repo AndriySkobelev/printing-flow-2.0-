@@ -55,14 +55,16 @@ const payerTaxOf = (taxes: TaxBlocks): PayerTax => {
 
 const lineSum = (line: InvoiceLine) => Math.round(toNumber(line.quantity) * toNumber(line.price) * 100) / 100
 
+const formatDate = (date?: number) => (date ? format(new Date(date), 'dd.MM.yyyy') : '')
+
 const getDefaultValues = () => ({
-  supplierId:    INVOICE_SUPPLIERS[0]?.id ?? null,
+  supplierId:    (INVOICE_SUPPLIERS[0]?.id ?? null) as string | null,
   payerCode:     '',
   payerName:     '',
   recipientName: '',
   recipientCode: '',
   orderNumber:   '',
-  date:          new UTCDate().valueOf(),
+  date:          new UTCDate().valueOf() as number | undefined,
   contract:      '',
   lines:         [EMPTY_LINE],
 })
@@ -80,7 +82,7 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
   // The saved invoice the form shows — saving updates it instead of adding one.
   // The invoice saved or opened last: waybills go onto it, and saving the
   // invoice updates it only while the order number is still its own.
-  const [saved, setSaved] = useState<{ id: Id<'invoices'>; orderNumber: string; date: number } | null>(null)
+  const [saved, setSaved] = useState<{ id: Id<'invoices'>; orderNumber: string; date?: number } | null>(null)
   const invoiceId = saved && saved.orderNumber === values.orderNumber.trim() ? saved.id : null
   const [payerTax, setPayerTax]   = useState<PayerTax | null>(null)
   const isAllowed = (forPayers: PayerTax) => !payerTax || forPayers === payerTax
@@ -91,7 +93,6 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
 
   // The tab opens right on click — browsers block windows opened after an await.
   const handleOpen = async (kind: PdfKind) => {
-    if (!supplier) return
     const tab = window.open('', '_blank')
     setGenerating(kind)
     try {
@@ -100,7 +101,7 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
         recipient:   { name: values.recipientName.trim(), code: values.recipientCode.trim() },
         payer:       { name: values.payerName.trim(), code: values.payerCode.trim() },
         orderNumber: values.orderNumber.trim(),
-        date:        format(new Date(values.date), 'dd.MM.yyyy'),
+        date:        formatDate(values.date),
         contract:    values.contract.trim(),
         lines:       filledLines.map(line => ({
           name:     line.name.trim(),
@@ -110,7 +111,7 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
           sum:      lineSum(line),
         })),
         total: filledLines.reduce((sum, line) => sum + lineSum(line), 0),
-        invoiceRef: saved ? { orderNumber: saved.orderNumber, date: format(new Date(saved.date), 'dd.MM.yyyy') } : undefined,
+        invoiceRef: saved ? { orderNumber: saved.orderNumber, date: formatDate(saved.date) } : undefined,
       })
       const show = (url: string) => {
         if (tab) tab.location.href = url
@@ -144,7 +145,7 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
       savePdf({
         id:          invoiceId ?? undefined,
         blob,
-        supplierId:  supplier.id,
+        supplierId:  supplier?.id,
         payerTax:    payerTax ?? undefined,
         payer:       { name: values.payerName.trim(), code: values.payerCode.trim() },
         recipient:   { name: values.recipientName.trim(), code: values.recipientCode.trim() },
@@ -177,7 +178,7 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
     setSaved({ id: invoice._id, orderNumber: invoice.orderNumber, date: invoice.date })
     setPayerTax(invoice.payerTax ?? null)
     fillForm({
-      supplierId:    invoice.supplierId,
+      supplierId:    invoice.supplierId ?? null,
       payerCode:     invoice.payer.code,
       payerName:     invoice.payer.name,
       recipientName: invoice.recipient.name,
@@ -242,7 +243,7 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
           <form.AppField
             name="supplierId"
             children={(f) => (
-              <f.FormSelect options={INVOICE_SUPPLIERS.map(s => ({ value: s.id, label: s.name, isDisabled: !isAllowed(s.forPayers) }))} />
+              <f.FormSelect isClearable options={INVOICE_SUPPLIERS.map(s => ({ value: s.id, label: s.name, isDisabled: !isAllowed(s.forPayers) }))} />
             )}
           />
           {supplier && (
@@ -355,7 +356,7 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
               type="button"
               variant={kind === 'invoice' ? 'default' : 'outline'}
               className="h-10"
-              disabled={!supplier || !filledLines.length || !!generating || isSaving || isSavingWaybill}
+              disabled={!!generating || isSaving || isSavingWaybill}
               onClick={() => handleOpen(kind)}
             >
               {generating === kind ? <Loader2 className="size-4 animate-spin" /> : <ExternalLink className="size-4" />}

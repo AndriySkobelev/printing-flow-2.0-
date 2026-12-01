@@ -41,7 +41,7 @@ const WaybillsMenu = ({ waybills }: { waybills: SavedInvoice['waybills'] }) =>
             <Button key={waybill._id} asChild variant="ghost" size="sm" className="justify-between gap-4 font-normal">
               <a href={waybill.url ?? undefined} target="_blank" rel="noopener noreferrer">
                 <span className="font-medium tabular-nums">{`№ ${waybill.orderNumber || 'б/н'}`}</span>
-                <span className="text-xs tabular-nums text-muted-foreground">{format(new Date(waybill.date), 'dd.MM.yyyy')}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{waybill.date ? format(new Date(waybill.date), 'dd.MM.yyyy') : ''}</span>
               </a>
             </Button>
           ))}
@@ -95,7 +95,7 @@ export const SavedInvoices = ({ currentId, onSelect, onNew, onDeleted }: {
               >
                 <span className="w-24 shrink-0 font-medium tabular-nums">{`№ ${invoice.orderNumber || 'б/н'}`}</span>
                 <span className="min-w-0 flex-1 truncate">{invoice.payer.name || '—'}</span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{format(new Date(invoice.date), 'dd.MM.yyyy')}</span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{invoice.date ? format(new Date(invoice.date), 'dd.MM.yyyy') : ''}</span>
                 <span className="w-28 shrink-0 text-right tabular-nums">{formatMoney(invoice.total)}</span>
               </Button>
               <span className="flex w-28 shrink-0 items-center justify-end">
