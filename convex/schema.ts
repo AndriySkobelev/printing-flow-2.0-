@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
+import { v, type VFloat64 } from "convex/values";
+import { LABEL_PRICING_KEYS, type LabelPricingKey } from "./lib/labelPricing";
 import { authTables } from "@convex-dev/auth/server";
 import type { Doc } from "../convex/_generated/dataModel";
 import {
@@ -132,6 +133,10 @@ const sewerDaysOffTable = defineTable(sewerDaysOffSchema)
 
 // Singleton row (there should only ever be one document in this table) holding
 // system-wide toggles — see convex/queries/settings.ts.
+export const labelPricingValidator = v.object(
+  Object.fromEntries(LABEL_PRICING_KEYS.map(key => [key, v.number()])) as Record<LabelPricingKey, VFloat64<number>>,
+)
+
 export const systemSettingsSchema = {
   // When true, syncing an order from KeyCRM creates its production items even
   // for products whose SKU isn't set up yet in `products` (no productId/spec
@@ -141,6 +146,11 @@ export const systemSettingsSchema = {
   // Fixed part of a print's price (грн), set by admins; missing = defaults in convex/lib/printPricing.ts.
   printBaseStandard: v.optional(v.number()),
   printBaseLarge:    v.optional(v.number()),
+  // Label pricing set by admins; missing = defaults in convex/lib/labelPricing.ts.
+  labelPricing:      v.optional(labelPricingValidator),
+  // When and by whom service prices (print bases, label pricing) were last saved.
+  pricingUpdatedAt:  v.optional(v.number()),
+  pricingUpdatedBy:  v.optional(v.id('users')),
 }
 
 const systemSettingsTable = defineTable(systemSettingsSchema)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { useStore } from '@tanstack/react-form'
@@ -7,76 +7,78 @@ import { api } from 'convex/_generated/api'
 import { type Id } from 'convex/_generated/dataModel'
 import {
   MAX_PRINTS_PER_ITEM,
-  canEditPrintPricing,
+  canEditServicePricing,
   isLargePrint,
   itemUnitPrice,
   printUnitPrice,
-  type PrintBases,
 } from 'convex/lib/printPricing'
+import {
+  LABELS,
+  LABEL_KINDS,
+  labelRecommendedMinQuantity,
+  labelUnitPrice,
+  type LabelKind,
+} from 'convex/lib/labelPricing'
 import { useAppForm } from '@/components/main-form'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { MyPopover } from '@/components/my-popover'
+import { DialogContext } from '@/contexts/dialog'
 import { useAuth } from '@/hooks/auth-hooks'
 import { cn } from '@/lib/utils'
-import { useUpdatePrintPricing } from '../actions'
+import { useUpdateServicePricing } from '../actions'
+import { ServicePricingForm, type ServicePricing } from './service-pricing-form'
 
-type PrintLine = { widthCm: string; heightCm: string; quantity: string }
+type ServiceKind = 'print' | LabelKind
 
-const EMPTY_PRINT: PrintLine = { widthCm: '', heightCm: '', quantity: '' }
+type ServiceLine = { kind: ServiceKind | null; widthCm: string; lengthCm: string; quantity: string }
 
-const CARD = 'flex flex-col gap-3 rounded-xl bg-background p-4 shadow-[0px_0px_3px_#021b333d]'
+const EMPTY_SERVICE: ServiceLine = { kind: null, widthCm: '', lengthCm: '', quantity: '' }
+
+type ServicePrice =
+  | { type: 'print'; price: number; large: boolean; minQty?: never; belowMin?: never }
+  | { type: 'label'; price: number | null; minQty: number; belowMin: boolean; large?: never }
+
+const SERVICE_OPTIONS = [
+  { value: 'print', label: 'Друк' },
+  ...LABEL_KINDS.map(kind => ({ value: kind, label: `Бірка: ${LABELS[kind].title}` })),
+]
+
+// An empty label size falls back to the label kind's default.
+const optionalNumber = (value: string) => (value.trim() === '' ? undefined : toNumber(value))
+
+const CARD = 'flex flex-col gap-3 rounded-xl bg-background p-3 shadow-[0px_0px_3px_#021b333d]'
 
 const toNumber = (value?: number | string | null) => Number(value) || 0
 
 const formatMoney = (value: number) =>
   `${value.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} грн`
 
-const PrintBasesEditor = ({ bases }: { bases: PrintBases }) => {
-  const [open, setOpen] = useState(false)
-  const [standard, setStandard] = useState('')
-  const [large, setLarge] = useState('')
-  const { mutate: save, isPending } = useUpdatePrintPricing()
+const ServicePricingButton = ({ pricing }: { pricing: ServicePricing }) => {
+  const { openDialog, closeDialog, setIsLoading } = useContext(DialogContext)
+  const { mutate: save } = useUpdateServicePricing()
 
-  const onOpenChange = (next: boolean) => {
-    if (next) {
-      setStandard(String(bases.standard))
-      setLarge(String(bases.large))
-    }
-    setOpen(next)
+  const open = () => {
+    const id = openDialog({
+      title: 'Ціни послуг',
+      className: 'sm:max-w-2xl',
+      withForm: true,
+      formId: 'service-pricing-form',
+      content: (
+        <ServicePricingForm
+          formId="service-pricing-form"
+          pricing={pricing}
+          onSubmit={(next) => {
+            setIsLoading(true)
+            save(next, { onSuccess: () => closeDialog(id), onSettled: () => setIsLoading(false) })
+          }}
+        />
+      ),
+    })
   }
 
-  const valid = standard.trim() !== '' && large.trim() !== '' && toNumber(standard) >= 0 && toNumber(large) >= 0
-
   return (
-    <MyPopover
-      open={open}
-      onOpenChange={onOpenChange}
-      trigger={
-        <Button type="button" variant="ghost" size="icon" className="size-7 text-muted-foreground">
-          <Settings2 size={15} />
-        </Button>
-      }
-      content={
-        <form
-          className="flex w-56 flex-col gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            save({ standard: toNumber(standard), large: toNumber(large) }, { onSuccess: () => setOpen(false) })
-          }}
-        >
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            База, стандартний принт (грн)
-            <Input inputMode="decimal" value={standard} onChange={e => setStandard(e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            База, великий принт (грн)
-            <Input inputMode="decimal" value={large} onChange={e => setLarge(e.target.value)} />
-          </label>
-          <Button type="submit" disabled={!valid || isPending}>Зберегти</Button>
-        </form>
-      }
-    />
+    <Button type="button" variant="ghost" size="icon" className="size-7 text-muted-foreground" onClick={open}>
+      <Settings2 size={15} />
+    </Button>
   )
 }
 
@@ -92,13 +94,14 @@ const SummaryRow = ({ label, quantity, price }: { label: string; quantity: numbe
 const PrintCalculation = ({ hidden, onTitleChange }: { hidden: boolean; onTitleChange: (title?: string) => void }) => {
   const { user } = useAuth()
   const { data: specs = [] } = useQuery(convexQuery(api.queries.specifications.getSpecifications, {}))
-  const { data: bases } = useQuery(convexQuery(api.queries.settings.getPrintPricing, {}))
+  const { data: pricing } = useQuery(convexQuery(api.queries.settings.getServicePricing, {}))
+  const bases = pricing?.print
 
   const form = useAppForm({
     defaultValues: {
       specificationId: null as Id<'specifications'> | null,
       quantity: '',
-      prints: [EMPTY_PRINT] as PrintLine[],
+      services: [{ ...EMPTY_SERVICE, kind: 'print' }] as ServiceLine[],
     },
   })
   const values = useStore(form.store, state => state.values)
@@ -108,17 +111,30 @@ const PrintCalculation = ({ hidden, onTitleChange }: { hidden: boolean; onTitleC
   const salePrice = toNumber(spec?.salePrice)
   const itemPrice = itemUnitPrice(salePrice, quantity)
 
-  const printPrices = values.prints.map(print => {
-    const widthCm = toNumber(print.widthCm)
-    const heightCm = toNumber(print.heightCm)
-    // An empty print run follows the item quantity.
-    const printQty = toNumber(print.quantity) || quantity
-    return bases && widthCm > 0 && heightCm > 0 && printQty > 0
-      ? { price: printUnitPrice({ widthCm, heightCm, quantity: printQty }, bases), large: isLargePrint({ widthCm, heightCm }) }
-      : null
+  const servicePrices = values.services.map((service): ServicePrice | null => {
+    // An empty run follows the item quantity.
+    const serviceQty = toNumber(service.quantity) || quantity
+    if (service.kind === 'print') {
+      const widthCm = toNumber(service.widthCm)
+      const heightCm = toNumber(service.lengthCm)
+      return bases && widthCm > 0 && heightCm > 0 && serviceQty > 0
+        ? { type: 'print', price: printUnitPrice({ widthCm, heightCm, quantity: serviceQty }, bases), large: isLargePrint({ widthCm, heightCm }) }
+        : null
+    }
+    if (!service.kind || !pricing) return null
+    const size = { kind: service.kind, widthCm: optionalNumber(service.widthCm), lengthCm: optionalNumber(service.lengthCm) }
+    const minQty = labelRecommendedMinQuantity(size, pricing.labels)
+    return serviceQty > 0
+      ? { type: 'label', price: labelUnitPrice({ ...size, quantity: serviceQty }, pricing.labels), minQty, belowMin: serviceQty < minQty }
+      : { type: 'label', price: null, minQty, belowMin: false }
   })
-  const printPrice = printPrices.reduce((sum, p) => sum + (p?.price ?? 0), 0)
-  const unitTotal = itemPrice + printPrice
+  const sumOf = (type: ServicePrice['type']) =>
+    servicePrices.reduce((sum, p) => sum + (p?.type === type ? p.price ?? 0 : 0), 0)
+  const printPrice = sumOf('print')
+  const labelPrice = sumOf('label')
+  const printCount = values.services.filter(s => s.kind === 'print').length
+
+  const unitTotal = itemPrice + printPrice + labelPrice
 
   const specOptions = specs.map(s => ({ value: s._id, label: s.name }))
 
@@ -129,7 +145,7 @@ const PrintCalculation = ({ hidden, onTitleChange }: { hidden: boolean; onTitleC
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <section className={CARD}>
           <h2 className="text-sm font-semibold">Виріб</h2>
-          <div className="flex items-end gap-2">
+          <div className="flex items-end gap-1.5">
             <form.AppField
               name="specificationId"
               children={(f) => <f.FormSelect label="Виріб" className="flex-3 min-w-0" options={specOptions} />}
@@ -146,65 +162,94 @@ const PrintCalculation = ({ hidden, onTitleChange }: { hidden: boolean; onTitleC
 
         <section className={CARD}>
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold">Друки</h2>
-            {bases && (
-              <span className="text-[11px] text-muted-foreground">
-                база {bases.standard} / {bases.large} грн
-              </span>
-            )}
+            <h2 className="text-sm font-semibold">Послуги</h2>
             <div className="ml-auto">
-              {bases && canEditPrintPricing(user?.role) && <PrintBasesEditor bases={bases} />}
+              {pricing && canEditServicePricing(user?.role) && <ServicePricingButton pricing={pricing} />}
             </div>
           </div>
-          <form.Field name="prints" mode="array">
+          <form.Field name="services" mode="array">
             {(field) => (
               <div className="flex flex-col gap-3">
-                {values.prints.map((_, i) => (
-                  <div key={i} className="flex items-end gap-2">
-                    <span className="mb-2.5 w-5 shrink-0 text-xs text-muted-foreground">{i + 1}</span>
-                    <form.AppField
-                      name={`prints[${i}].widthCm`}
-                      children={(f) => <f.FormTextNumberField type="number" label="Ширина, см" className="flex-1 min-w-16" />}
-                    />
-                    <form.AppField
-                      name={`prints[${i}].heightCm`}
-                      children={(f) => <f.FormTextNumberField type="number" label="Висота, см" className="flex-1 min-w-16" />}
-                    />
-                    <form.AppField
-                      name={`prints[${i}].quantity`}
-                      children={(f) => (
-                        <f.FormTextNumberField
-                          type="number"
-                          label="Тираж"
-                          placeholder={quantity ? String(quantity) : undefined}
-                          className="flex-1 min-w-16"
+                {values.services.map((service, i) => {
+                  const label = service.kind && service.kind !== 'print' ? LABELS[service.kind] : null
+                  const price = servicePrices[i]
+                  return (
+                    <div key={i} className="flex flex-col gap-1">
+                      <div className="flex items-end gap-1.5">
+                        <span className="mb-2.5 w-3 shrink-0 text-xs text-muted-foreground">{i + 1}</span>
+                        <form.AppField
+                          name={`services[${i}].kind`}
+                          children={(f) => (
+                            <f.FormSelect
+                              label="Послуга"
+                              className="flex-2 min-w-28"
+                              options={SERVICE_OPTIONS.map(o => ({
+                                ...o,
+                                isDisabled: o.value === 'print' && service.kind !== 'print' && printCount >= MAX_PRINTS_PER_ITEM,
+                              }))}
+                            />
+                          )}
                         />
+                        <form.AppField
+                          name={`services[${i}].widthCm`}
+                          children={(f) => (
+                            <f.FormTextNumberField
+                              type="number"
+                              label="Шир., см"
+                              placeholder={label?.defaultWidthCm != null ? String(label.defaultWidthCm) : undefined}
+                              className="flex-[0.7] min-w-[34px]"
+                            />
+                          )}
+                        />
+                        <form.AppField
+                          name={`services[${i}].lengthCm`}
+                          children={(f) => (
+                            <f.FormTextNumberField
+                              type="number"
+                              label={service.kind === 'print' ? 'Вис., см' : 'Довж., см'}
+                              placeholder={label ? String(label.defaultLengthCm) : undefined}
+                              className="flex-[0.7] min-w-[34px]"
+                            />
+                          )}
+                        />
+                        <form.AppField
+                          name={`services[${i}].quantity`}
+                          children={(f) => (
+                            <f.FormTextNumberField
+                              type="number"
+                              label="Тираж"
+                              placeholder={quantity ? String(quantity) : undefined}
+                              className="flex-[0.7] min-w-[34px]"
+                            />
+                          )}
+                        />
+                        <div className="flex h-9.5 w-22 shrink-0 flex-col items-end justify-center tabular-nums">
+                          <span className="text-sm font-medium">{price?.price != null ? formatMoney(price.price) : '—'}</span>
+                          {price?.large && <span className="text-[10px] text-muted-foreground">великий</span>}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-9.5 w-8 shrink-0 text-muted-foreground"
+                          onClick={() => field.removeValue(i)}
+                        >
+                          <Trash2 size={16} />
+                        </Button>
+                      </div>
+                      {label && price && (
+                        <p className="ml-5 text-[11px] text-muted-foreground">
+                          {label.leadTime} · {label.note}
+                          {price.belowMin && (
+                            <span className="text-red-600"> · рекомендований мінімальний тираж {Math.round(price.minQty)} шт</span>
+                          )}
+                        </p>
                       )}
-                    />
-                    <div className="flex h-9.5 w-28 shrink-0 flex-col items-end justify-center tabular-nums">
-                      <span className="text-sm font-medium">{printPrices[i] ? formatMoney(printPrices[i].price) : '—'}</span>
-                      {printPrices[i]?.large && <span className="text-[10px] text-muted-foreground">великий</span>}
                     </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-[38px] shrink-0 text-muted-foreground"
-                      disabled={values.prints.length === 1}
-                      onClick={() => field.removeValue(i)}
-                    >
-                      <Trash2 size={16} />
-                    </Button>
-                  </div>
-                ))}
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="self-start"
-                  disabled={values.prints.length >= MAX_PRINTS_PER_ITEM}
-                  onClick={() => field.pushValue(EMPTY_PRINT)}
-                >
-                  <Plus size={14} /> Додати друк
+                  )
+                })}
+                <Button type="button" variant="secondary" className="self-start" onClick={() => field.pushValue(EMPTY_SERVICE)}>
+                  <Plus size={14} /> Додати послугу
                 </Button>
               </div>
             )}
@@ -212,13 +257,14 @@ const PrintCalculation = ({ hidden, onTitleChange }: { hidden: boolean; onTitleC
         </section>
       </div>
 
-      <section className={cn(CARD, 'min-w-0 lg:w-[35%] lg:shrink-0')}>
+      <section className={cn(CARD, 'min-w-0 lg:w-[30%] lg:shrink-0')}>
         <h2 className="text-sm font-semibold">Вартість</h2>
         <SummaryRow label={spec?.name ?? 'Виріб'} quantity={quantity} price={itemPrice} />
         <SummaryRow label="Нанесення принта" quantity={quantity} price={printPrice} />
+        {labelPrice > 0 && <SummaryRow label="Бірки з пришиванням" quantity={quantity} price={labelPrice} />}
         <div className="mt-1 grid grid-cols-2 gap-2">
           <div className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3">
-            <span className="text-[11px] text-muted-foreground">Ціна за виріб + принт</span>
+            <span className="text-[11px] text-muted-foreground">Ціна за виріб з послугами</span>
             <span className="text-lg font-semibold tabular-nums leading-none">{formatMoney(unitTotal)}</span>
           </div>
           <div className="flex flex-col gap-1 rounded-lg bg-primary p-3 text-primary-foreground">

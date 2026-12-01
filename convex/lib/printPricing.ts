@@ -15,9 +15,10 @@ export const PRINT_STANDARD_MAX_HEIGHT_CM = 50
 export const DEFAULT_PRINT_BASE_STANDARD = 45
 export const DEFAULT_PRINT_BASE_LARGE    = 58
 
-export const PRINT_PRICING_EDITORS: UserRole[] = ['super_admin', 'admin']
+// Who may change service prices: print bases and label settings.
+export const SERVICE_PRICING_EDITORS: UserRole[] = ['super_admin', 'admin']
 
-export const canEditPrintPricing = (role?: UserRole) => !!role && PRINT_PRICING_EDITORS.includes(role)
+export const canEditServicePricing = (role?: UserRole) => !!role && SERVICE_PRICING_EDITORS.includes(role)
 
 // The first row whose maxQty covers the print run. The sheet says «до 99» for
 // print 1 and «до 100» for prints 2–5 — 100 is used.

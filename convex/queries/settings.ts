@@ -1,11 +1,14 @@
 import { v } from "convex/values";
+import { UTCDate } from "@date-fns/utc";
 import { mutation, query } from "../_generated/server";
 import { requirePage, requirePermission } from "./roles";
 import {
   DEFAULT_PRINT_BASE_LARGE,
   DEFAULT_PRINT_BASE_STANDARD,
-  canEditPrintPricing,
+  canEditServicePricing,
 } from "../lib/printPricing";
+import { withLabelPricingDefaults } from "../lib/labelPricing";
+import { labelPricingValidator } from "../schema";
 
 // systemSettings is a singleton table — at most one document ever exists,
 // created lazily on first write. Reads fall back to defaults before that.
@@ -35,28 +38,42 @@ export const updateSystemSettings = mutation({
   },
 });
 
-export const getPrintPricing = query({
+export const getServicePricing = query({
   args: {},
   handler: async (ctx) => {
     await requirePage(ctx, '/app/order-processing');
     const settings = await ctx.db.query('systemSettings').first();
     return {
-      standard: settings?.printBaseStandard ?? DEFAULT_PRINT_BASE_STANDARD,
-      large:    settings?.printBaseLarge    ?? DEFAULT_PRINT_BASE_LARGE,
+      print: {
+        standard: settings?.printBaseStandard ?? DEFAULT_PRINT_BASE_STANDARD,
+        large:    settings?.printBaseLarge    ?? DEFAULT_PRINT_BASE_LARGE,
+      },
+      labels: withLabelPricingDefaults(settings?.labelPricing),
     };
   },
 });
 
-export const updatePrintPricing = mutation({
+export const updateServicePricing = mutation({
   args: {
-    standard: v.number(),
-    large:    v.number(),
+    print: v.object({ standard: v.number(), large: v.number() }),
+    labels: labelPricingValidator,
   },
-  handler: async (ctx, { standard, large }) => {
+  handler: async (ctx, { print, labels }) => {
     const me = await requirePage(ctx, '/app/order-processing');
-    if (!canEditPrintPricing(me.role)) throw new Error('Недостатньо прав для цієї дії');
-    if (!(standard >= 0) || !(large >= 0)) throw new Error('Ціна не може бути відʼємною');
-    const patch = { printBaseStandard: standard, printBaseLarge: large };
+    if (!canEditServicePricing(me.role)) throw new Error('Недостатньо прав для цієї дії');
+    if ([print.standard, print.large, ...Object.values(labels)].some(n => !(n >= 0))) {
+      throw new Error('Значення не можуть бути відʼємними');
+    }
+    if (!(labels.satinTapeRollLengthM > 0) || !(labels.satinRibbonRollLengthM > 0) || !(labels.dtfBatchSize > 0)) {
+      throw new Error('Намотка рулону і розмір партії DTF мають бути більші за нуль');
+    }
+    const patch = {
+      printBaseStandard: print.standard,
+      printBaseLarge:    print.large,
+      labelPricing:      labels,
+      pricingUpdatedAt:  new UTCDate().valueOf(),
+      pricingUpdatedBy:  me._id,
+    };
     const existing = await ctx.db.query('systemSettings').first();
     if (existing) {
       await ctx.db.patch(existing._id, patch);
