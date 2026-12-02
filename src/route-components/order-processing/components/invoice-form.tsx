@@ -249,9 +249,9 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
           {supplier && (
             <div className="flex flex-col text-xs text-muted-foreground">
               <span>{`IBAN: ${supplier.iban}`}</span>
+              <span>{`ЄДРПОУ: ${supplier.code}`}</span>
               <span>{`в ${supplier.bank}`}</span>
               <span>{`МФО ${supplier.mfo}`}</span>
-              <span>{`ЄДРПОУ: ${supplier.code}`}</span>
             </div>
           )}
         </section>

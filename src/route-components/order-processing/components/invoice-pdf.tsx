@@ -117,7 +117,7 @@ const cellText = (line: InvoiceData['lines'][number], index: number, key: (typeo
 const partyLines = (party: InvoiceParty) => [party.name, party.code && `ЄДРПОУ ${party.code}`].filter(Boolean)
 
 const supplierLines = (supplier?: InvoiceSupplier) => supplier
-  ? [supplier.name, `IBAN: ${supplier.iban}`, `в ${supplier.bank}`, `МФО ${supplier.mfo}`, `ЄДРПОУ: ${supplier.code}`]
+  ? [supplier.name, `IBAN: ${supplier.iban}`, `ЄДРПОУ: ${supplier.code}`, `в ${supplier.bank}`, `МФО ${supplier.mfo}`]
   : []
 
 // «№ 12 від 01.12.2026» without the parts left empty.
