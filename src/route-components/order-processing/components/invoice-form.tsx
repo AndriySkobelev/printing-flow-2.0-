@@ -12,6 +12,7 @@ import { useAppForm } from '@/components/main-form'
 import { Button } from '@/components/ui/button'
 import { amountInWords } from '@/lib/amount-in-words'
 import { cn } from '@/lib/utils'
+import { invoiceFileName, waybillFileName } from 'convex/lib/pdfFiles'
 import { INVOICE_SUPPLIERS, type PayerTax } from '../constants'
 import { SavedInvoices, type SavedInvoice } from './saved-invoices'
 import type { InvoiceData } from './invoice-pdf'
@@ -92,8 +93,9 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
   const filledLines = values.lines.filter(line => line.name.trim())
 
   // The tab opens right on click — browsers block windows opened after an await.
+  // A waybill with no saved invoice is not saved, so it is only downloaded.
   const handleOpen = async (kind: PdfKind) => {
-    const tab = window.open('', '_blank')
+    const tab = kind === 'invoice' || saved ? window.open('', '_blank') : null
     setGenerating(kind)
     try {
       const blob = await buildPdf(kind, {
@@ -118,8 +120,16 @@ export const InvoiceForm = ({ orderNumber }: { orderNumber?: string }) => {
         else window.location.assign(url)
       }
       // Saved files open from their named URL, so the browser saves them as
-      // Рахунок_№ / Видаткова_№; the bare blob only when there is nothing saved.
-      const showBlob = () => show(URL.createObjectURL(blob))
+      // Рахунок_№ / Видаткова_№; a blob URL has no name, so an unsaved file is downloaded.
+      const showBlob = () => {
+        tab?.close()
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `${(kind === 'invoice' ? invoiceFileName : waybillFileName)(values.orderNumber)}.pdf`
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
 
       // A waybill goes onto the current invoice, one per order number; the
       // invoice's data changes only when the invoice itself is generated.
