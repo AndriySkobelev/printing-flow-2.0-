@@ -38,12 +38,14 @@ const ActionsCell = ({ row, onOpen }: { row: UserRow; onOpen: (row: UserRow) => 
   const confirmDelete = useConfirmDeleteUser()
   const can = useCan()
   return (
-    <ActionsMenu
-      items={[
-        { label: 'Відкрити', icon: <SquarePen className="size-3" />, onClick: () => onOpen(row) },
-        { label: 'Видалити', icon: <Trash2    className="size-3" />, onClick: () => confirmDelete(row), destructive: true, hidden: !can('/app/users', 'delete') },
-      ]}
-    />
+    <div className="flex h-full w-full items-center justify-center">
+      <ActionsMenu
+        items={[
+          { label: 'Відкрити', icon: <SquarePen className="size-3" />, onClick: () => onOpen(row) },
+          { label: 'Видалити', icon: <Trash2    className="size-3" />, onClick: () => confirmDelete(row), destructive: true, hidden: !can('/app/users', 'delete') },
+        ]}
+      />
+    </div>
   )
 }
 
@@ -120,14 +122,18 @@ const UsersTable = () => {
   ]
 
   return (
-    <div className="flex flex-col gap-4 p-4 h-full">
-      <AppTable
-        rows={data ?? []}
-        isLoading={isLoading}
-        defaultHeaders={headers}
-        getRowId={({ row }) => row._id}
-        onCellClick={handleCellClick}
-      />
+    <div className="flex h-full flex-col p-4">
+      <div className="min-h-0 flex-1">
+        <AppTable
+          height="100%"
+          rowHeight={56}
+          rows={data ?? []}
+          isLoading={isLoading}
+          defaultHeaders={headers}
+          getRowId={({ row }) => row._id}
+          onCellClick={handleCellClick}
+        />
+      </div>
     </div>
   )
 }

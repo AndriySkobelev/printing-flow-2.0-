@@ -26,40 +26,67 @@ code {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  /* --primary: #002131; */
+  /* Zinc family: one grey for text, surfaces and lines. */
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
   --primary: #021b33;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.871 0.006 286.286);
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #b42318;
+  --destructive-foreground: #b42318;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #a1a1aa;
+
+  --fg-secondary: #52525b;
+  --fg-subtle: #a1a1aa;
+  --surface-page: #fafafa;
+  --surface-input: #f6f6f7;
+  --chip: #f4f4f5;
+  --chip-strong: #eeeef0;
+  --divider: #f1f1f3;
+  --track: #ededf0;
+
+  /* Status scale: bg / text / dot. */
+  --status-new: #eaf0f7;
+  --status-new-fg: #33506f;
+  --status-new-dot: #5b7fa6;
+  --status-progress: #fbf2e0;
+  --status-progress-fg: #946011;
+  --status-progress-dot: #c68a1e;
+  --status-sent: #eceafb;
+  --status-sent-fg: #574bb8;
+  --status-sent-dot: #7a6dd6;
+  --status-done: #e7f4ed;
+  --status-done-fg: #1e7a4e;
+  --status-done-dot: #2e9e6b;
+  --status-cancelled: #f2f2f4;
+  --status-cancelled-fg: #8a8a92;
+  --status-cancelled-dot: #b4b4bc;
+
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.871 0.006 286.286);
+  --radius: 0.5rem;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #021b33;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f4f4f5;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #a1a1aa;
 }
 
 .dark {
@@ -122,10 +149,44 @@ code {
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* 6: chips · 8: buttons, inputs, cells · 12: cards, dialogs, header */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-surface-page: var(--surface-page);
+  --color-surface-input: var(--surface-input);
+  --color-chip: var(--chip);
+  --color-chip-strong: var(--chip-strong);
+  --color-divider: var(--divider);
+  --color-track: var(--track);
+
+  --color-status-new: var(--status-new);
+  --color-status-new-fg: var(--status-new-fg);
+  --color-status-new-dot: var(--status-new-dot);
+  --color-status-progress: var(--status-progress);
+  --color-status-progress-fg: var(--status-progress-fg);
+  --color-status-progress-dot: var(--status-progress-dot);
+  --color-status-sent: var(--status-sent);
+  --color-status-sent-fg: var(--status-sent-fg);
+  --color-status-sent-dot: var(--status-sent-dot);
+  --color-status-done: var(--status-done);
+  --color-status-done-fg: var(--status-done-fg);
+  --color-status-done-dot: var(--status-done-dot);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-fg: var(--status-cancelled-fg);
+  --color-status-cancelled-dot: var(--status-cancelled-dot);
+
+  /* Production stages reuse the status dots. */
+  --color-stage-cutting: var(--status-new-dot);
+  --color-stage-sewing: var(--status-progress-dot);
+  --color-stage-branding: var(--status-sent-dot);
+  --color-stage-packing: var(--status-done-dot);
+
+  --shadow-dialog: 0 20px 60px rgba(0, 0, 0, 0.35);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -141,8 +202,29 @@ code {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-surface-page text-foreground;
   }
+}
+
+@utility text-page-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+@utility text-section-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Table column labels and form field labels. */
+@utility text-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-subtle);
 }
 
 /* ─── react-big-calendar ─────────────────────────────────────────────────── */
@@ -293,4 +375,9 @@ code {
    events on <body> — re-enable them for the viewer (see images-section). */
 .app-lightbox {
   pointer-events: auto;
+}
+
+/* Tables are cards: same 12px radius (checkboxes and pager keep theirs). */
+[data-app-table] .st-wrapper {
+  border-radius: 12px;
 }
