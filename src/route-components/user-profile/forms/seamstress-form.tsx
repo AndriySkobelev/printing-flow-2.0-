@@ -1,11 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
-import { convexQuery } from '@convex-dev/react-query'
-import { api } from 'convex/_generated/api'
 import { type Id } from 'convex/_generated/dataModel'
 import { type Doc } from 'convex/_generated/dataModel'
 import { useAppForm } from '@/components/main-form'
 import { Clock } from 'lucide-react'
 import { useUpdateSeamstressData } from '../actions'
+import { useGetSpecifications } from '../queries'
 
 type DevelopingEntry = {
   specificationId: Id<'specifications'>
@@ -75,9 +73,7 @@ const SeamstressFormInner = ({ formId, userId, existing = [], specs, onSuccess, 
 }
 
 const SeamstressForm = (props: Props) => {
-  const { data: specs, isLoading } = useQuery(
-    convexQuery(api.queries.specifications.getSpecifications, {})
-  )
+  const { data: specs, isLoading } = useGetSpecifications()
 
   if (isLoading || !specs) {
     return <div className="py-6 text-sm text-center text-muted-foreground">Завантаження...</div>

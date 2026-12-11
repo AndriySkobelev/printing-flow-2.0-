@@ -14,3 +14,6 @@ todos.json
 
 # Local Netlify folder
 .netlify
+
+# Local design handoff, not committed
+design_handoff_consistency/

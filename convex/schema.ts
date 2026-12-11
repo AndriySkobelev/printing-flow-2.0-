@@ -119,17 +119,37 @@ const plannerEventsTable = defineTable(plannerEventsSchema)
   .index('by_sewer_date', ['sewerId', 'date'])
 
 // A sewer's days off, `from`–`to` inclusive, both UTC midnight like sub-task days.
-export const sewerDaysOffSchema = {
+export const workCalendarTypeValidator = v.union(
+  v.literal('day_off'),
+  v.literal('sick'),
+  v.literal('vacation'),
+  v.literal('unpaid'),
+  // A day worked outside the usual Mon–Fri.
+  v.literal('workday'),
+)
+
+export const workCalendarSchema = {
   userId:    v.id('users'),
+  type:      workCalendarTypeValidator,
   from:      v.number(),
   to:        v.number(),
   note:      v.optional(v.string()),
   createdBy: v.id('users'),
 }
 
-const sewerDaysOffTable = defineTable(sewerDaysOffSchema)
+const workCalendarTable = defineTable(workCalendarSchema)
   .index('by_userId_to', ['userId', 'to'])
   .index('by_to', ['to'])
+
+// Legacy: rows move to `workCalendar` via workCalendar:migrateSewerDaysOff.
+// Drop this table once that has run on every deployment.
+const sewerDaysOffTable = defineTable({
+  userId:    v.id('users'),
+  from:      v.number(),
+  to:        v.number(),
+  note:      v.optional(v.string()),
+  createdBy: v.id('users'),
+})
 
 // Singleton row (there should only ever be one document in this table) holding
 // system-wide toggles — see convex/queries/settings.ts.
@@ -299,6 +319,7 @@ export default defineSchema({
     .index('by_materialId', ['materialId']),
   plannerEvents: plannerEventsTable,
   sewerDaysOff: sewerDaysOffTable,
+  workCalendar: workCalendarTable,
   reservations: reservationsTable
     .index('by_productionOrderItemId', ['productionOrderItemId'])
     .index('by_materialId', ['materialId'])

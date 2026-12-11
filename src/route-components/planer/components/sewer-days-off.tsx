@@ -27,7 +27,7 @@ export const SewerDaysOff = ({ sewerId }: { sewerId: string }) => {
   const [note, setNote]   = useState('')
 
   const todayMs = dayToMs(dayKey(startOfToday()))
-  const { data: periods = [] } = useQuery(convexQuery(api.queries.sewerDaysOff.getSewerDaysOff, {
+  const { data: periods = [] } = useQuery(convexQuery(api.queries.workCalendar.getWorkCalendar, {
     userId,
     from: todayMs,
     to:   Number.MAX_SAFE_INTEGER,
@@ -36,7 +36,7 @@ export const SewerDaysOff = ({ sewerId }: { sewerId: string }) => {
   const { mutate: remove }            = useDeleteSewerDayOff()
 
   const offDates = useMemo(
-    () => periods.flatMap(p => Array.from({ length: (p.to - p.from) / DAY_MS + 1 }, (_, i) => toLocalDate(p.from + i * DAY_MS))),
+    () => periods.filter(p => p.type !== 'workday').flatMap(p => Array.from({ length: (p.to - p.from) / DAY_MS + 1 }, (_, i) => toLocalDate(p.from + i * DAY_MS))),
     [periods],
   )
 
@@ -46,7 +46,7 @@ export const SewerDaysOff = ({ sewerId }: { sewerId: string }) => {
   const handleAdd = () => {
     if (from == null || to == null) return
     create(
-      { userId, from, to, note: note.trim() || undefined },
+      { userId, type: 'day_off', from, to, note: note.trim() || undefined },
       { onSuccess: () => { setRange(undefined); setNote('') } },
     )
   }

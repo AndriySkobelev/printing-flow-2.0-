@@ -8,9 +8,10 @@ interface FormTextFieldProps {
   className?: string,
   placeholder?: string,
   otherValue?: string | number,
+  inputClassName?: string,
 }
 
-export const FormTextAreaField = ({ placeholder, className, onChange, otherValue }: FormTextFieldProps) => {
+export const FormTextAreaField = ({ placeholder, className, onChange, otherValue, inputClassName }: FormTextFieldProps) => {
   const field = useFieldContext();
   const name = useMemo(() => field.name, [field.name]);
   const value = useMemo(() => field.state.value as string | number | ReadonlyArray<string> | undefined, [field.state.value]);
@@ -30,6 +31,7 @@ export const FormTextAreaField = ({ placeholder, className, onChange, otherValue
         className={clsx(
           "placeholder:text-gray-300 h-9.5 shadow-none bg-white [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]",
           !isValid && 'border-red-500',
+          inputClassName,
         )}
       />
     </div>

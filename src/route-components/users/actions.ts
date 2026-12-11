@@ -9,13 +9,6 @@ import { DialogContext } from '@/contexts/dialog'
 const onError = (e: Error) => toast.error(`Помилка: ${e.message}`, { duration: 3000, position: 'top-center' })
 const success = (msg: string) => () => toast.success(msg, { duration: 3000, position: 'top-center' })
 
-export const useUpdateUser = () =>
-  useMutation({
-    mutationFn: useConvexMutation(api.queries.users.updateUser),
-    onSuccess: success('Користувача оновлено.'),
-    onError,
-  })
-
 export const useApproveUser = () =>
   useMutation({
     mutationFn: useConvexMutation(api.queries.users.approveUser),
@@ -27,13 +20,6 @@ export const useDeleteUser = () =>
   useMutation({
     mutationFn: useConvexMutation(api.queries.users.deleteUser),
     onSuccess: success('Користувача видалено.'),
-    onError,
-  })
-
-export const useUpdateSeamstressData = () =>
-  useMutation({
-    mutationFn: useConvexMutation(api.queries.users.updateSeamstressData),
-    onSuccess: success('Дані оновлено.'),
     onError,
   })
 

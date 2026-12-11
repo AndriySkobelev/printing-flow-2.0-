@@ -30,6 +30,7 @@ const TextAreaField = lazyField(() => import('./text-area'), 'h-20');
 const FormInputNumber = lazyField(() => import('./input-number'));
 const FormTextNumberField = lazyField(() => import('./text-number'));
 const FormAsyncTextField = lazyField(() => import('./async-text-filed'));
+const FormChipSelect = lazyField(() => import('./chip-select'), 'h-8');
 export const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts();
 
 export const { useAppForm } = createFormHook({
@@ -45,6 +46,7 @@ export const { useAppForm } = createFormHook({
     FormInputNumber,
     FormTextNumberField,
     FormAsyncTextField,
+    FormChipSelect,
   },
   formComponents: {
     FormButton

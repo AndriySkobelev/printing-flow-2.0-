@@ -5,13 +5,13 @@ import { toast } from 'sonner'
 
 export const useCreateSewerDayOff = () =>
   useMutation({
-    mutationFn: useConvexMutation(api.queries.sewerDaysOff.createSewerDayOff),
+    mutationFn: useConvexMutation(api.queries.workCalendar.createWorkCalendarEntry),
     onError: (e: Error) => toast.error(e.message),
   })
 
 export const useDeleteSewerDayOff = () =>
   useMutation({
-    mutationFn: useConvexMutation(api.queries.sewerDaysOff.deleteSewerDayOff),
+    mutationFn: useConvexMutation(api.queries.workCalendar.deleteWorkCalendarEntry),
     onError: (e: Error) => toast.error(e.message),
   })
 

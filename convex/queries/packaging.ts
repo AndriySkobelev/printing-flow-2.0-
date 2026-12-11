@@ -7,7 +7,7 @@ import { resolveOrderText } from '../schemas/constants'
 import { packingDayCapacity } from '../lib/packingDuration'
 import { UTCDate } from '@date-fns/utc'
 import { requirePage } from './roles'
-import { workingCountByDay } from './sewerDaysOff'
+import { workingCountByDay } from './workCalendar'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const utcDayStart = (ms: number) => Math.floor(ms / DAY_MS) * DAY_MS

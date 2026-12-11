@@ -11,8 +11,21 @@ type Props = {
 // Accounts signed up via Google wait here until a super_admin approves them.
 export const ApprovalBadge = ({ user, canApprove }: Props) => {
   const { mutate: approveUser, isPending } = useApproveUser()
-  if (user.isApproved !== false) return <span className="text-xs text-green-700">Підтверджено</span>
-  if (!canApprove) return <span className="text-xs text-amber-700">Очікує підтвердження</span>
+
+  if (user.isApproved !== false) {
+    return (
+      <span className="flex items-center gap-1.5 text-[12.5px] text-status-done-fg">
+        <span className="size-1.5 rounded-full bg-status-done-dot" /> Підтверджено
+      </span>
+    )
+  }
+  if (!canApprove) {
+    return (
+      <span className="flex items-center gap-1.5 text-[12.5px] text-status-progress-fg">
+        <span className="size-1.5 rounded-full bg-status-progress-dot" /> Очікує підтвердження
+      </span>
+    )
+  }
   return (
     <Button size="sm" className="h-7 text-xs" disabled={isPending} onClick={() => approveUser({ id: user._id })}>
       <Check size={12} /> Підтвердити

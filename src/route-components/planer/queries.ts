@@ -98,10 +98,11 @@ export type DayOff = { note?: string }
 // sewerId → yyyy-MM-dd → day off, for the given days.
 export const useDaysOffByDay = (days: Date[]) => {
   const keys = useMemo(() => days.map(dayKey), [days])
-  const { data: periods = [] } = useQuery(convexQuery(api.queries.sewerDaysOff.getSewerDaysOff, {
+  const { data: entries = [] } = useQuery(convexQuery(api.queries.workCalendar.getWorkCalendar, {
     from: dayToMs(keys[0]),
     to:   dayToMs(keys[keys.length - 1]),
   }))
+  const periods = useMemo(() => entries.filter(e => e.type !== 'workday'), [entries])
   return useMemo(() => {
     const map = new Map<string, Map<string, DayOff>>()
     for (const p of periods) {
