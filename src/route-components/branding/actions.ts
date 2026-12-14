@@ -12,3 +12,13 @@ export const useCreateBrandingLog = (onSuccess?: () => void) =>
     },
     onError: (e: Error) => toast.error(e.message),
   })
+
+export const useUpdateBrandingTask = (onSuccess?: () => void) =>
+  useMutation({
+    mutationFn: useConvexMutation(api.queries.branding.updateBrandingTask),
+    onSuccess: () => {
+      toast.success('Збережено')
+      onSuccess?.()
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })

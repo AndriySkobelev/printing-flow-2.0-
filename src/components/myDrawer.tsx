@@ -44,6 +44,7 @@ const MyDrawer = ({
   actionSubmit,
   isLoading = false,
   outerClose = false,
+  hideCloseButton = false,
   direction = 'bottom',
 }: {
   open?: boolean,
@@ -52,6 +53,7 @@ const MyDrawer = ({
   className?: string,
   isLoading?: boolean,
   outerClose?: boolean,
+  hideCloseButton?: boolean,
   direction?: 'top' | 'bottom' | 'left' | 'right',
   title?: React.ReactNode,
   trigger?: React.ReactNode,
@@ -88,7 +90,7 @@ const MyDrawer = ({
             formId={formId}
             isLoading={isLoading}
             actionSubmit={actionSubmit} />
-        ) : (
+        ) : !hideCloseButton && (
           <DrawerFooter>
             <DrawerClose asChild>
               <Button id="drawer-cancel" type="button" variant="outline" className="w-full">Закрити</Button>

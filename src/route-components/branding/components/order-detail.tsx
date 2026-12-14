@@ -1,116 +1,54 @@
+import { useMemo } from 'react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useBrandingGroupsStore } from '../store'
+import { getTaskTotals, withProgress } from '../utils'
+import { type BrandingTask } from '../types'
 import { DetailHeader } from './detail-header'
-import { ProductItemCard } from './product-item-card'
-import { LogsTable } from './logs-table'
+import { OrderProgress } from './order-progress'
 import { ImagesSection } from './images-section'
 import { ImageGroupsSection } from './image-groups-section'
-import { CuttingSewingProgress } from './cutting-sewing-progress'
-import { useBrandingGroupsStore } from '../store'
-import type { BrandingTask } from '../index'
-import { ScrollArea } from '@/components/ui/scroll-area'
-
-type Tag = { name: string; color: string }
-type OrderItem = { _id: string; name: string; color: string; size: string; quantity: number, shipmentType: string, materialProcessingType: string }
-type BrandingLog = { _id: string; type: string; quantity: number; timestamp: number; comment?: string; productionOrderItemId: string }
+import { ProductsList } from './products-list'
+import { LogsTable } from './logs-table'
+import { TabLabel } from './tab-label'
 
 type Props = {
-  task: BrandingTask | null
+  task: BrandingTask
   onBack: () => void
 }
 
 export const OrderDetail = ({ task, onBack }: Props) => {
-  const advanced = useBrandingGroupsStore(s => (task ? s.advancedByOrder[task._id as string] ?? false : false))
-
-  if (!task) {
-    return (
-      <div className="flex flex-col h-full shadow-[0px_0px_3px_#021b333d] rounded-lg bg-background">
-        <div className="flex items-center px-4 py-3">
-          <span className="text-sm text-muted-foreground">Оберіть замовлення</span>
-        </div>
-      </div>
-    )
-  }
-
-  const orderItems = (task.orderItems ?? []) as OrderItem[]
-  const logs       = (task.logs ?? []) as BrandingLog[]
-  const tags       = (task.tags ?? []) as Tag[]
-  const totalQty   = orderItems.reduce((s, i) => s + i.quantity, 0)
-  const completedTotal = logs.filter(l => l.type === 'completed').reduce((s, l) => s + l.quantity, 0)
-
-  const completedByItem = (itemId: string) =>
-    logs.filter(l => l.productionOrderItemId === itemId && l.type === 'completed').reduce((s, l) => s + l.quantity, 0)
-
-  const defectByItem = (itemId: string) =>
-    logs.filter(l => l.productionOrderItemId === itemId && l.type !== 'completed').reduce((s, l) => s + l.quantity, 0)
+  const advanced = useBrandingGroupsStore(s => s.advancedByOrder[task._id] ?? false)
+  const { done, total } = getTaskTotals(task)
+  const items = useMemo(() => withProgress(task.orderItems, task.logs), [task.orderItems, task.logs])
+  const files = task.attachedFiles ?? []
 
   return (
-    <div className="flex flex-col h-full shadow-[0px_0px_3px_#021b333d] rounded-lg bg-background overflow-hidden">
+    <div className="flex h-full flex-col overflow-y-auto bg-surface-page md:rounded-xl md:border md:border-border md:bg-card">
+      <DetailHeader task={task} onBack={onBack} />
 
-      <DetailHeader
-        tags={tags}
-        onBack={onBack}
-        orderId={task.keycrmOrderId as string}
-        manager={task.keycrmManager as string | null}
-        brandingTaskId={task._id as string}
-        identifierName={task.identifierName as string | null | undefined}
-        endDate={task.endDate as number | null}
-        totalQty={totalQty}
-        completedTotal={completedTotal}
-      />
-
-      <CuttingSewingProgress
-        productionOrderId={task.productionOrderId as string}
-        brandingDone={completedTotal}
-        brandingTotal={totalQty}
-      />
-
-      <div className="flex-1 overflow-y-auto pt-2">
-        {/* Logs section / advanced image-product grouping */}
-        {advanced ? (
-          <ImageGroupsSection
-            orderId={task._id as string}
-            files={(task.attachedFiles ?? []) as any[]}
-            orderItems={orderItems.map(item => ({
-              ...item,
-              completedQty: completedByItem(item._id),
-              defectQty: defectByItem(item._id),
-            }))}
-          />
-        ) : (
-          <>
-            <ImagesSection files={(task.attachedFiles ?? []) as any[]} />
-            {/* Products section */}
-            <section className="p-3 flex flex-col gap-2">
-              {orderItems.length === 0 && (
-                <p className="text-sm text-muted-foreground">Немає товарів</p>
-              )}
-              <ScrollArea className="max-h-100">
-                <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                  {[...orderItems].sort((a, b) => {
-                    const aDone = completedByItem(a._id) >= a.quantity ? 1 : 0
-                    const bDone = completedByItem(b._id) >= b.quantity ? 1 : 0
-                    return aDone - bDone
-                  }).map(item => (
-                    <ProductItemCard
-                      key={item._id}
-                      item={item}
-                      completedQty={completedByItem(item._id)}
-                      defectQty={defectByItem(item._id)}
-                      brandingTaskId={task._id as string}
-                    />
-                  ))}
-                </div>
-              </ScrollArea>
-            </section>
-            <section className="px-3 pb-4 flex flex-col gap-2">
-              <LogsTable
-                logs={logs}
-                orderItems={orderItems}
-              />
-            </section>
-          </>
-        )}
-
+      <div className="flex flex-col gap-4 border-b border-divider px-4 pt-3 pb-4 md:flex-row md:items-start md:gap-7 md:px-5">
+        {!advanced && <ImagesSection files={files} className="px-0" thumbClassName="size-[70px]" />}
+        <OrderProgress productionOrderId={task.productionOrderId} done={done} total={total} />
       </div>
+
+      <Tabs defaultValue="products" className="flex-1 gap-0">
+        <div className="px-4 pt-3 md:px-5">
+          <TabsList className="h-10 w-full bg-chip-strong md:w-fit">
+            <TabsTrigger value="products" className="px-4"><TabLabel label="Товари" count={total} /></TabsTrigger>
+            <TabsTrigger value="history" className="px-4"><TabLabel label="Історія" count={task.logs.length} /></TabsTrigger>
+          </TabsList>
+        </div>
+
+        <TabsContent value="products" className="px-4 pt-3 pb-6 md:px-5 md:pt-4">
+          {advanced
+            ? <ImageGroupsSection task={task} files={files} orderItems={items} />
+            : <ProductsList key={task._id} task={task} items={items} />}
+        </TabsContent>
+
+        <TabsContent value="history" className="px-4 pt-3 pb-6 md:px-5 md:pt-4">
+          <LogsTable logs={task.logs} orderItems={task.orderItems} />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

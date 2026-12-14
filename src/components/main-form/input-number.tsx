@@ -69,8 +69,8 @@ export const InputNumber = ({ name, value, max, fillValue = max, label, classNam
           onFocus={e => e.target.select()}
           title={`${error?.[0]?.message ?? ''}`}
           className={clsx(
-            'text-center text-base font-medium h-9.5 shadow-none bg-white [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]',
-            error.length > 0 && 'border-red-500',
+            'text-center text-base font-medium h-9.5 shadow-none bg-card [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]',
+            error.length > 0 && 'border-destructive',
           )}
         />
         <Button

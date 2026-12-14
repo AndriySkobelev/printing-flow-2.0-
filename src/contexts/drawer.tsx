@@ -4,8 +4,9 @@ import { createContext, useState, useCallback, useMemo } from "react";
 type DrawerOptions = {
   trigger?: any
   content: any
-  title?: string
-  description?: string
+  title?: React.ReactNode
+  description?: React.ReactNode
+  hideCloseButton?: boolean
   withForm?: boolean
   formId?: string
   outerClose?: boolean
@@ -52,6 +53,7 @@ export const ContextDrawerComponent = ({ children }: { children: React.ReactNode
           setIsLoading={setIsLoading}
           className={drawer.className}
           outerClose={drawer.outerClose}
+          hideCloseButton={drawer.hideCloseButton}
           direction={drawer.direction}
           description={drawer.description}
           actionSubmit={drawer.actionSubmit}

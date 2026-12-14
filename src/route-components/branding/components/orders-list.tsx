@@ -1,51 +1,9 @@
 import { useState } from 'react'
-import { Search, LayoutList, LayoutGrid } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { OrderCard } from './order-card'
-import type { BrandingTask } from '../index'
-import Divider from '@/components/ui/divider'
-
-type View = 'list' | 'grid'
-
-type ToolbarProps = {
-  search: string
-  view: View
-  onSearch: (v: string) => void
-  onViewChange: (v: View) => void
-}
-
-const Toolbar = ({ search, view, onSearch, onViewChange }: ToolbarProps) => (
-  <div className="flex items-center gap-1.5 p-2 border-b">
-    <div className="relative flex-1">
-      <Search className="absolute left-2 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-      <Input
-        value={search}
-        onChange={e => onSearch(e.target.value)}
-        placeholder="Пошук..."
-        className="pl-7 h-8 text-xs"
-      />
-    </div>
-    <Button
-      size="icon"
-      variant={view === 'list' ? 'secondary' : 'ghost'}
-      className="size-7 shrink-0"
-      onClick={() => onViewChange('list')}
-      title="Один стовпець"
-    >
-      <LayoutList className="size-3.5" />
-    </Button>
-    <Button
-      size="icon"
-      variant={view === 'grid' ? 'secondary' : 'ghost'}
-      className="size-7 shrink-0"
-      onClick={() => onViewChange('grid')}
-      title="Два стовпці"
-    >
-      <LayoutGrid className="size-3.5" />
-    </Button>
-  </div>
-)
+import { cn } from '@/lib/utils'
+import { getTaskTotals } from '../utils'
+import { type BrandingTask } from '../types'
+import { OrderRow } from './order-row'
+import { OrdersToolbar, type OrdersView } from './orders-toolbar'
 
 type Props = {
   tasks: BrandingTask[]
@@ -55,42 +13,35 @@ type Props = {
 
 export const OrdersList = ({ tasks, selectedId, onSelect }: Props) => {
   const [search, setSearch] = useState('')
-  const [view, setView] = useState<View>('list')
+  const [view, setView] = useState<OrdersView>('list')
 
-  const isDone = (task: BrandingTask) => {
-    const totalQty = (task.orderItems as { quantity: number }[]).reduce((s, i) => s + (i.quantity ?? 0), 0)
-    const completedQty = (task.logs as { type: string; quantity: number }[])
-      .filter(l => l.type === 'completed')
-      .reduce((s, l) => s + l.quantity, 0)
-    return totalQty > 0 && completedQty >= totalQty
-  }
-
+  const q = search.trim().toLowerCase()
   const filtered = tasks
-    .filter(t => {
-      const q = search.toLowerCase()
-      return (
-        !q ||
-        t.keycrmOrderId.toLowerCase().includes(q) ||
-        (t.identifierName ?? '').toLowerCase().includes(q) ||
-        (t.keycrmManager ?? '').toLowerCase().includes(q)
-      )
-    })
-    .sort((a, b) => Number(isDone(a)) - Number(isDone(b)))
+    .filter(t =>
+      !q ||
+      t.keycrmOrderId.toLowerCase().includes(q) ||
+      (t.identifierName ?? '').toLowerCase().includes(q) ||
+      (t.keycrmManager ?? '').toLowerCase().includes(q)
+    )
+    .sort((a, b) => Number(getTaskTotals(a).isDone) - Number(getTaskTotals(b).isDone))
 
   return (
-    <div className="h-full shadow-[0px_0px_3px_#021b333d] rounded-lg bg-background flex flex-col overflow-hidden">
-      <Toolbar search={search} view={view} onSearch={setSearch} onViewChange={setView} />
+    <div className="flex h-full flex-col overflow-hidden md:rounded-xl md:border md:border-border md:bg-card">
+      <div className="flex flex-col gap-3 px-1 pt-1 pb-3 md:p-3">
+        <h1 className="text-page-title md:hidden">Брендування</h1>
+        <OrdersToolbar search={search} view={view} onSearch={setSearch} onViewChange={setView} />
+      </div>
 
-      <div className="flex-1 overflow-y-auto p-2">
+      <div className="flex-1 overflow-y-auto rounded-xl border border-border bg-card p-1 md:rounded-none md:border-0 md:bg-transparent md:px-2 md:pt-0">
         {filtered.length === 0 && (
-          <p className="text-sm text-muted-foreground text-center py-6">
+          <p className="py-6 text-center text-sm text-muted-foreground">
             {search ? 'Нічого не знайдено' : 'Немає задач'}
           </p>
         )}
 
-        <div className={view === 'grid' ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2'}>
+        <div className={cn(view === 'grid' ? 'grid grid-cols-2 gap-1' : 'flex flex-col gap-0.5')}>
           {filtered.map(task => (
-            <OrderCard
+            <OrderRow
               key={task._id}
               task={task}
               isSelected={selectedId === task._id}

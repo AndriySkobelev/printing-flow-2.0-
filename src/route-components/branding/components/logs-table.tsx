@@ -1,26 +1,14 @@
 import { useMemo } from 'react'
 import { type HeaderObject } from 'simple-table-core'
 import AppTable from '@/components/ui/app-table'
-
-type BrandingLog = {
-  _id: string
-  type: string
-  quantity: number
-  timestamp: number
-  comment?: string
-  productionOrderItemId: string
-}
-
-type OrderItem = { _id: string; name: string; color: string; size: string }
+import { formatDate } from '../utils'
+import { type BrandingLog, type OrderItem } from '../types'
 
 const LOG_TYPE_CONFIG: Record<string, { label: string; className: string }> = {
-  completed:     { label: 'Виконано',      className: 'text-green-700 bg-green-100' },
-  defect_fabric: { label: 'Брак тканини',  className: 'text-red-600 bg-red-100' },
-  defect_print:  { label: 'Брак друку',    className: 'text-orange-600 bg-orange-100' },
+  completed:     { label: 'Виконано',      className: 'text-status-done-fg bg-status-done' },
+  defect_fabric: { label: 'Брак тканини',  className: 'text-status-progress-fg bg-status-progress' },
+  defect_print:  { label: 'Брак друку',    className: 'text-destructive bg-destructive/10' },
 }
-
-const formatDateTime = (ts: number) =>
-  new Date(ts).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
 type LogRow = BrandingLog & { productName: string; productSize: string }
 
@@ -32,7 +20,7 @@ const HEADERS: HeaderObject[] = [
     type: 'number',
     isSortable: true,
     cellRenderer: ({ row }) => (
-      <span className="text-xs text-muted-foreground">{formatDateTime((row as LogRow).timestamp)}</span>
+      <span className="text-xs text-muted-foreground tabular-nums">{formatDate((row as LogRow).timestamp, 'dd.MM HH:mm')}</span>
     ),
   },
   {
@@ -58,9 +46,9 @@ const HEADERS: HeaderObject[] = [
     type: 'string',
     isSortable: true,
     cellRenderer: ({ row }) => {
-      const cfg = LOG_TYPE_CONFIG[(row as LogRow).type] ?? { label: (row as LogRow).type, className: 'text-muted-foreground bg-muted' }
+      const cfg = LOG_TYPE_CONFIG[(row as LogRow).type] ?? { label: (row as LogRow).type, className: 'text-muted-foreground bg-chip' }
       return (
-        <span className={`px-2 py-0.5 rounded text-xs font-medium ${cfg.className}`}>{cfg.label}</span>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${cfg.className}`}>{cfg.label}</span>
       )
     },
   },
@@ -72,7 +60,7 @@ const HEADERS: HeaderObject[] = [
     isSortable: true,
     align: 'center',
     cellRenderer: ({ row }) => (
-      <span className="text-sm font-medium">{(row as LogRow).quantity} шт</span>
+      <span className="text-sm font-medium tabular-nums">{(row as LogRow).quantity} шт</span>
     ),
   },
   {
@@ -106,7 +94,7 @@ export const LogsTable = ({ logs, orderItems }: Props) => {
           return {
             ...log,
             productName: item?.name ?? '—',
-            productSize: item?.size ?? '',
+            productSize: item ? `${item.color} · ${item.size}` : '',
           }
         }),
     [logs, itemMap]

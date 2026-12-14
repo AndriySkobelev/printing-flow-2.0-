@@ -2,6 +2,8 @@ import { useState, memo, useMemo } from 'react'
 import Image from 'rc-image'
 import 'rc-image/assets/index.css'
 import { ZoomIn, ZoomOut, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 export type AttachedFile = { url?: string; name?: string; contentType?: string } | string
 
@@ -29,21 +31,25 @@ const previewIcons = {
 // only zoom controls — no rotate/flip, per how this app's viewer is meant to behave
 const renderZoomToolbar = (_: unknown, { transform, actions }: { transform: { scale: number }; actions: { onZoomIn: () => void; onZoomOut: () => void } }) => (
   <div className="flex items-center gap-1 rounded-full bg-black/40 px-1.5 py-1 text-white">
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-sm"
       disabled={transform.scale <= 1}
       onClick={actions.onZoomOut}
-      className="flex items-center justify-center size-8 rounded-full hover:bg-white/20 transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+      className="rounded-full text-white hover:bg-white/20 hover:text-white disabled:opacity-30"
     >
       <ZoomOut className="size-4" />
-    </button>
-    <button
+    </Button>
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-sm"
       onClick={actions.onZoomIn}
-      className="flex items-center justify-center size-8 rounded-full hover:bg-white/20 transition-colors"
+      className="rounded-full text-white hover:bg-white/20 hover:text-white"
     >
       <ZoomIn className="size-4" />
-    </button>
+    </Button>
   </div>
 )
 
@@ -94,9 +100,11 @@ export const LightboxGroup = ({ images, lightbox }: { images: string[]; lightbox
 
 type Props = {
   files: AttachedFile[]
+  className?: string
+  thumbClassName?: string
 }
 
-export const ImagesSection = memo(({ files }: Props) => {
+export const ImagesSection = memo(({ files, className, thumbClassName }: Props) => {
   const lightbox = useLightbox()
 
   const images = useMemo(() => files.filter(isImage), [files])
@@ -105,31 +113,23 @@ export const ImagesSection = memo(({ files }: Props) => {
   if (images.length === 0) return null
 
   return (
-    <section className="px-3">
+    <section className={cn('px-3', className)}>
       <div className="flex gap-2 overflow-x-auto">
         {images.map((file, index) => {
           const url = getUrl(file)
           return (
-            <button
+            <Button
               key={`${url}-${index}`}
+              type="button"
+              variant="ghost"
               onClick={() => lightbox.open(index)}
-              className="
-                group
-                relative
-                flex-none
-                size-20
-                overflow-hidden
-                rounded-lg
-                border
-                bg-muted
-                transform-gpu
-              "
+              className={cn('group relative size-20 flex-none overflow-hidden rounded-lg border bg-muted p-0 transform-gpu', thumbClassName)}
             >
-              <img src={url} alt="" decoding="async" className="w-full h-full object-cover" />
+              <img src={url} alt="" decoding="async" className="h-full w-full object-cover" />
               <div className="absolute inset-0 flex items-center justify-center">
                 <ZoomIn className="size-5 text-white" />
               </div>
-            </button>
+            </Button>
           )
         })}
       </div>
