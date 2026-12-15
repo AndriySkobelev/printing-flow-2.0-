@@ -226,3 +226,32 @@ export const deleteBrandingLog = mutation({
     await ctx.db.delete(args.brandingLogId);
   },
 });
+
+// Copies photos from another order found by identifier. Files are matched by
+// url, so a photo that is already attached is skipped.
+export const addFilesToOrder = mutation({
+  args: {
+    productionOrderId: v.id('productionOrders'),
+    files: v.array(v.any()),
+  },
+  handler: async (ctx, { productionOrderId, files }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error('Not authenticated');
+
+    const order = await ctx.db.get(productionOrderId);
+    if (!order) throw new Error('Order not found');
+
+    const fileUrl = (f: any): string | undefined => (typeof f === 'string' ? f : f?.url);
+    const existing: any[] = order.attachedFiles ?? [];
+    const urls = new Set(existing.map(fileUrl));
+    const added = files.filter(f => {
+      const url = fileUrl(f);
+      if (!url || urls.has(url)) return false;
+      urls.add(url);
+      return true;
+    });
+
+    if (added.length > 0) await ctx.db.patch(productionOrderId, { attachedFiles: [...existing, ...added] });
+    return added.length;
+  },
+});

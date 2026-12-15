@@ -78,3 +78,11 @@ export const buildProductGroups = (items: ProgressItem[]): ProductGroup[] => {
 
   return groups
 }
+
+export const findByIdentifier = (tasks: BrandingTask[], query: string, currentId: string) => {
+  const q = query.trim().toLowerCase()
+  if (!q) return []
+  return tasks
+    .filter(t => (t.identifierName ?? '').toLowerCase().includes(q))
+    .sort((a, b) => Number(b._id === currentId) - Number(a._id === currentId) || (b.endDate ?? 0) - (a.endDate ?? 0))
+}

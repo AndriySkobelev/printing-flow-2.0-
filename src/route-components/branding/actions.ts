@@ -22,3 +22,12 @@ export const useUpdateBrandingTask = (onSuccess?: () => void) =>
     },
     onError: (e: Error) => toast.error(e.message),
   })
+
+export const useAddFilesToOrder = () =>
+  useMutation({
+    mutationFn: useConvexMutation(api.queries.branding.addFilesToOrder),
+    onSuccess: (added: number) => {
+      toast.success(added === 1 ? 'Фото додано' : `Додано фото: ${added}`)
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })

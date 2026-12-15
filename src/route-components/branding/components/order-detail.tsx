@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useBrandingGroupsStore } from '../store'
-import { getTaskTotals, withProgress } from '../utils'
+import { findByIdentifier, getTaskTotals, withProgress } from '../utils'
 import { type BrandingTask } from '../types'
 import { DetailHeader } from './detail-header'
 import { OrderProgress } from './order-progress'
@@ -10,16 +10,21 @@ import { ImageGroupsSection } from './image-groups-section'
 import { ProductsList } from './products-list'
 import { LogsTable } from './logs-table'
 import { TabLabel } from './tab-label'
+import { IdentifierOrders } from './identifier-orders'
 
 type Props = {
   task: BrandingTask
+  tasks: BrandingTask[]
   onBack: () => void
+  onSelect: (id: string) => void
 }
 
-export const OrderDetail = ({ task, onBack }: Props) => {
+export const OrderDetail = ({ task, tasks, onBack, onSelect }: Props) => {
   const advanced = useBrandingGroupsStore(s => s.advancedByOrder[task._id] ?? false)
+  const [identifierQuery, setIdentifierQuery] = useState(task.identifierName ?? '')
   const { done, total } = getTaskTotals(task)
   const items = useMemo(() => withProgress(task.orderItems, task.logs), [task.orderItems, task.logs])
+  const found = useMemo(() => findByIdentifier(tasks, identifierQuery, task._id), [tasks, identifierQuery, task._id])
   const files = task.attachedFiles ?? []
 
   return (
@@ -34,8 +39,14 @@ export const OrderDetail = ({ task, onBack }: Props) => {
       <Tabs defaultValue="products" className="flex-1 gap-0">
         <div className="px-4 pt-3 md:px-5">
           <TabsList className="h-10 w-full bg-chip-strong md:w-fit">
-            <TabsTrigger value="products" className="px-4"><TabLabel label="Товари" count={total} /></TabsTrigger>
-            <TabsTrigger value="history" className="px-4"><TabLabel label="Історія" count={task.logs.length} /></TabsTrigger>
+            <TabsTrigger value="products" className="px-2 md:px-4"><TabLabel label="Товари" count={total} /></TabsTrigger>
+            <TabsTrigger value="history" className="px-2 md:px-4"><TabLabel label="Історія" count={task.logs.length} /></TabsTrigger>
+            <TabsTrigger value="identifier" className="px-2 md:px-4">
+              <TabLabel
+                label={<><span className="md:hidden">Ідентифікатор</span><span className="hidden md:inline">За ідентифікатором</span></>}
+                count={found.length}
+              />
+            </TabsTrigger>
           </TabsList>
         </div>
 
@@ -47,6 +58,16 @@ export const OrderDetail = ({ task, onBack }: Props) => {
 
         <TabsContent value="history" className="px-4 pt-3 pb-6 md:px-5 md:pt-4">
           <LogsTable logs={task.logs} orderItems={task.orderItems} />
+        </TabsContent>
+
+        <TabsContent value="identifier" className="px-4 pt-3 pb-6 md:px-5 md:pt-4">
+          <IdentifierOrders
+            current={task}
+            found={found}
+            query={identifierQuery}
+            onQueryChange={setIdentifierQuery}
+            onSelect={onSelect}
+          />
         </TabsContent>
       </Tabs>
     </div>

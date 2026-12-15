@@ -24,7 +24,15 @@ export const BrandingPage = () => {
 
         <div className="h-full w-1/2 md:min-w-0 md:flex-1">
           {selectedTask
-            ? <OrderDetail task={selectedTask} onBack={() => setSelectedId(null)} />
+            ? (
+              <OrderDetail
+                key={selectedTask._id}
+                task={selectedTask}
+                tasks={tasks}
+                onBack={() => setSelectedId(null)}
+                onSelect={setSelectedId}
+              />
+            )
             : <EmptyDetail />}
         </div>
       </div>
