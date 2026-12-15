@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { preloadFormFields } from '@/components/main-form'
 import { useBrandingTasks } from './queries'
 import { OrdersList } from './components/orders-list'
 import { OrderDetail } from './components/order-detail'
@@ -9,6 +10,10 @@ export type { BrandingTask } from './types'
 export const BrandingPage = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const { data: tasks = [] } = useBrandingTasks()
+
+  useEffect(() => {
+    preloadFormFields(['FormInputNumber', 'TextAreaField', 'FormTextField', 'FormSelect'])
+  }, [])
 
   const selectedTask = tasks.find(t => t._id === selectedId) ?? null
 
