@@ -37,6 +37,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1',
       },
+      { name: 'theme-color', content: '#021b33' },
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-title', content: 'LiubeGolube Production' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
       {
         title: 'Виробниництво',
       },
@@ -55,6 +60,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         href: '/logo.svg?v=4',
         type: 'image/svg+xml',
       },
+      { rel: 'manifest', href: '/manifest.json' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
     ],
   }),
   shellComponent: RootDocument,
@@ -63,6 +70,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation()
   const router = useRouter();
+
+  useEffect(() => {
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+  }, [])
 
   useEffect(() => {
     const handler = () => {
