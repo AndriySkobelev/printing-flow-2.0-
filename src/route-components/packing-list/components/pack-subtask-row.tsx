@@ -1,4 +1,3 @@
-import { useContext } from 'react'
 import { Plus, CalendarClock } from 'lucide-react'
 import { type Id } from 'convex/_generated/dataModel'
 import { Button } from '@/components/ui/button'
@@ -6,47 +5,25 @@ import { ProgressBar } from '@/components/progress-bar'
 import { CustomBadge } from '@/route-components/branding/components/custom-badge'
 import { SpecChangesPopover } from '@/components/spec-details'
 import { SewerAvatar } from '@/components/sewer-avatar'
-import { DialogContext } from '@/contexts/dialog'
-import { useCreatePackagingLog } from '../actions'
-import { PackingLogForm } from '../forms/packing-log-form'
+import { useLogDialog } from '../use-log-dialog'
 import { STATUS_CONFIG, formatDateTime } from '../helpers'
-import { type PackagingSubTask } from '../types'
+import { type PackagingSubTask, type PackagingTask } from '../types'
 
 type Props = {
-  subTask:          PackagingSubTask
-  completedQty:     number
-  defectQty:        number
-  packagingTaskId:  string
+  task:          PackagingTask
+  subTask:       PackagingSubTask
+  completedQty:  number
+  defectQty:     number
 }
 
-export const PackSubTaskRow = ({ subTask, completedQty, defectQty, packagingTaskId }: Props) => {
-  const { openDialog, closeDialog } = useContext(DialogContext)
-  const { mutate: createLog } = useCreatePackagingLog(closeDialog)
+export const PackSubTaskRow = ({ task, subTask, completedQty, defectQty }: Props) => {
+  const openLogDialog = useLogDialog(task)
 
   const restQuantity = subTask.quantity - completedQty
   const pct = subTask.quantity > 0 ? Math.min(100, Math.round((completedQty / subTask.quantity) * 100)) : 0
   const statusCfg = STATUS_CONFIG[subTask.status]
 
-  const handleAddLog = () => {
-    if (!subTask.productionOrderItemId) return
-    openDialog({
-      title: subTask.itemName ?? 'Товар',
-      content: (
-        <PackingLogForm
-          maxQuantity={restQuantity}
-          actionSubmit={(values) => {
-            createLog({
-              packagingTaskId:       packagingTaskId as Id<'packagingTasks'>,
-              productionOrderItemId: subTask.productionOrderItemId as Id<'productionOrderItems'>,
-              type:     values.type,
-              quantity: values.quantity,
-              comment:  values.comment,
-            })
-          }}
-        />
-      ),
-    })
-  }
+  const handleAddLog = () => openLogDialog({ subTask, completedQty, defectQty })
 
   return (
     <div className="flex flex-col gap-1.5 px-3 py-2 rounded-md border bg-background">

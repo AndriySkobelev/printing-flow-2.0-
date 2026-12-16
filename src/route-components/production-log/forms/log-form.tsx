@@ -6,43 +6,29 @@ import { useAppForm } from '@/components/main-form'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import { LOG_TYPES, type LogFormValues, type LogType } from '../types'
 
-const LOG_TYPES = [
-  {
-    value: 'completed',
-    label: 'Виконано',
+const TYPE_STYLES: Record<LogType, { tab: string; chip: string; submit: string }> = {
+  completed: {
     tab: 'data-[state=active]:text-status-done-fg',
     chip: 'bg-status-done text-status-done-fg hover:bg-status-done',
     submit: '',
   },
-  {
-    value: 'defect_fabric',
-    label: 'Брак тканини',
+  defect_fabric: {
     tab: 'data-[state=active]:text-status-progress-fg',
     chip: 'bg-status-progress text-status-progress-fg hover:bg-status-progress',
     submit: 'bg-status-progress-dot hover:bg-status-progress-dot/90',
   },
-  {
-    value: 'defect_print',
-    label: 'Брак друку',
+  defect_sewing: {
+    tab: 'data-[state=active]:text-status-progress-fg',
+    chip: 'bg-status-progress text-status-progress-fg hover:bg-status-progress',
+    submit: 'bg-status-progress-dot hover:bg-status-progress-dot/90',
+  },
+  defect_print: {
     tab: 'data-[state=active]:text-destructive',
     chip: 'bg-destructive/10 text-destructive hover:bg-destructive/10',
     submit: 'bg-destructive hover:bg-destructive/90',
   },
-] as const
-
-export type LogType = typeof LOG_TYPES[number]['value']
-
-export type BrandingLogFormValues = {
-  type: LogType
-  quantity: number
-  comment?: string
-}
-
-const QUICK_NOTES: Record<LogType, string[]> = {
-  completed:     [],
-  defect_fabric: ['Пляма', 'Дірка', 'Затяжка', 'Розрив'],
-  defect_print:  ['Зміщення', 'Розмазано', 'Нечіткий контур', 'Колір не збігається'],
 }
 
 const makeSchema = (maxQuantity: number) =>
@@ -52,60 +38,61 @@ const makeSchema = (maxQuantity: number) =>
     comment:  z.string(),
   })
 
-type Props = {
+type Props<T extends LogType> = {
+  types: readonly T[]
   maxQuantity: number
   completedQty: number
   total: number
-  actionSubmit: (values: BrandingLogFormValues) => void
+  actionSubmit: (values: LogFormValues<T>) => void
   onCancel: () => void
 }
 
-export const BrandingLogForm = ({ maxQuantity, completedQty, total, actionSubmit, onCancel }: Props) => {
-  const [activeType, setActiveType] = useState<LogType>('completed')
+export const LogForm = <T extends LogType>({ types, maxQuantity, completedQty, total, actionSubmit, onCancel }: Props<T>) => {
+  const [activeType, setActiveType] = useState<T>(types[0])
   const [showComment, setShowComment] = useState(false)
 
   const form = useAppForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: makeSchema(maxQuantity) },
     defaultValues: {
-      type:     'completed',
+      type:     types[0] as string,
       quantity: 1,
       comment:  '',
     },
     onSubmit: ({ value }) => {
       actionSubmit({
-        type:     value.type as LogType,
+        type:     value.type as T,
         quantity: value.quantity,
         comment:  value.comment.trim() || undefined,
       })
     },
   })
 
-  const handleTypeChange = (type: LogType) => {
+  const handleTypeChange = (type: T) => {
     setActiveType(type)
     form.setFieldValue('type', type)
     form.setFieldValue('comment', '')
   }
 
-  const activeConfig = LOG_TYPES.find(t => t.value === activeType)!
-  const quickNotes   = QUICK_NOTES[activeType]
-  const isCompleted  = activeType === 'completed'
+  const styles      = TYPE_STYLES[activeType]
+  const quickNotes  = LOG_TYPES[activeType].quickNotes
+  const isCompleted = activeType === 'completed'
 
   return (
     <form
       onSubmit={e => { e.preventDefault(); form.handleSubmit() }}
       className="flex w-full flex-col gap-4"
     >
-      <Tabs value={activeType} onValueChange={v => handleTypeChange(v as LogType)}>
+      <Tabs value={activeType} onValueChange={v => handleTypeChange(v as T)}>
         <TabsList className="h-10 w-full bg-chip">
-          {LOG_TYPES.map(t => (
-            <TabsTrigger key={t.value} value={t.value} className={cn('flex-1 text-[13px]', t.tab)}>
-              {activeType === t.value && (
-                t.value === 'completed'
+          {types.map(type => (
+            <TabsTrigger key={type} value={type} className={cn('flex-1 px-1 text-[13px]', TYPE_STYLES[type].tab)}>
+              {activeType === type && (
+                type === 'completed'
                   ? <Check className="size-3.5" />
                   : <span className="size-1.5 rounded-full bg-current" />
               )}
-              {t.label}
+              {LOG_TYPES[type].label}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -144,7 +131,7 @@ export const BrandingLogForm = ({ maxQuantity, completedQty, total, actionSubmit
                       onClick={() => form.setFieldValue('comment', active ? '' : note)}
                       className={cn(
                         'h-8 rounded-full px-3 text-[13px] font-normal',
-                        active ? cn('font-medium', activeConfig.chip) : 'bg-chip text-fg-secondary hover:bg-chip-strong',
+                        active ? cn('font-medium', styles.chip) : 'bg-chip text-fg-secondary hover:bg-chip-strong',
                       )}
                     >
                       {active && <Check className="size-3.5" />}
@@ -182,7 +169,11 @@ export const BrandingLogForm = ({ maxQuantity, completedQty, total, actionSubmit
         <Button type="button" variant="ghost" onClick={onCancel} className="max-md:hidden">Скасувати</Button>
         <form.Subscribe selector={state => [state.canSubmit, state.isSubmitting, state.values.quantity] as const}>
           {([canSubmit, isSubmitting, quantity]) => (
-            <Button type="submit" disabled={!canSubmit || isSubmitting} className={cn('h-12 flex-1 text-[15px] md:h-9.5 md:min-w-36 md:flex-none md:text-sm', activeConfig.submit)}>
+            <Button
+              type="submit"
+              disabled={!canSubmit || isSubmitting}
+              className={cn('h-12 flex-1 text-[15px] md:h-9.5 md:min-w-36 md:flex-none md:text-sm', styles.submit)}
+            >
               {isSubmitting
                 ? <><Loader2 className="size-4 animate-spin" /> Збереження…</>
                 : isCompleted ? `Додати · ${quantity}` : `Записати брак · ${quantity}`}
@@ -193,5 +184,3 @@ export const BrandingLogForm = ({ maxQuantity, completedQty, total, actionSubmit
     </form>
   )
 }
-
-export default BrandingLogForm

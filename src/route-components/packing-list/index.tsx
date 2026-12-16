@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { preloadFormFields } from '@/components/main-form'
 import { convexQuery } from '@convex-dev/react-query'
 import { api } from 'convex/_generated/api'
 import { PackageSearch } from 'lucide-react'
@@ -15,6 +16,10 @@ const PackingListPage = () => {
   const { data: tasks = [], isLoading } = useQuery(
     convexQuery(api.queries.packaging.getAllPackagingTasks, {})
   )
+
+  useEffect(() => {
+    preloadFormFields(['FormInputNumber', 'TextAreaField'])
+  }, [])
 
   const dayTasks = tasks.filter(t => localDayMs(t.plannedShipDate ?? t.endDate) === selectedDay)
 

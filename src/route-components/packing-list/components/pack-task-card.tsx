@@ -100,8 +100,8 @@ export const PackTaskCard = ({ task }: { task: PackagingTask }) => {
           {task.subTasks.map(subTask => (
             <PackSubTaskRow
               key={subTask._id}
+              task={task}
               subTask={subTask}
-              packagingTaskId={task._id}
               completedQty={subTask.productionOrderItemId ? completedByItem(task, subTask.productionOrderItemId) : 0}
               defectQty={subTask.productionOrderItemId ? defectByItem(task, subTask.productionOrderItemId) : 0}
             />
