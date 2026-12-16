@@ -20,7 +20,7 @@ export const IdentifierPhoto = ({ url, inCurrent, onAdd }: Props) => (
       <Button
         type="button"
         size="icon"
-        onClick={e => { e.stopPropagation(); onAdd() }}
+        onClick={onAdd}
         className="absolute -right-1 -bottom-1 size-5 rounded-full ring-2 ring-card"
       >
         <Plus className="size-3" />

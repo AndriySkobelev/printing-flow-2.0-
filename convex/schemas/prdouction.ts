@@ -130,6 +130,19 @@ export const brandingLogs = {
   comment: v.optional(v.string()),
 };
  
+// One image shows one product; the print positions are measured per size, in cm.
+export const imagePlacements = {
+  productionOrderId: v.id("productionOrders"),
+  imageUrl: v.string(),
+  productName: v.string(),
+  elements: v.array(v.object({
+    name: v.string(),
+    sizes: v.array(v.object({ size: v.string(), cm: v.number() })),
+  })),
+  updatedBy: v.id("users"),
+  updatedAt: v.number(),
+};
+
 // ─── ПАКУВАННЯ ──────────────────────────────────────────────────────────────
  
 export const packagingTasks = {
@@ -176,6 +189,8 @@ const brandingLogsTable = defineTable(brandingLogs)
   .index("by_brandingTask", ["brandingTaskId"])
   .index("by_productionOrderItem", ["productionOrderItemId"])
   .index("by_type", ["type"]);
+const imagePlacementsTable = defineTable(imagePlacements)
+  .index("by_productionOrder", ["productionOrderId"]);
 const brandingTasksTable = defineTable(brandingTasks)
   .index("by_productionOrder", ["productionOrderId"])
   .index("by_status", ["status"]);
@@ -198,6 +213,7 @@ export {
   brandingLogsTable,
   cuttingTasksTable,
   brandingTasksTable,
+  imagePlacementsTable,
   packagingLogsTable,
   sewingSubTasksTable,
   packagingTasksTable,

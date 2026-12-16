@@ -3,6 +3,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
 
 type MyPopoverProps = {
   withArrow?: boolean
@@ -11,6 +12,7 @@ type MyPopoverProps = {
   align?: "start" | "center" | "end"
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  className?: string
 }
 
 export function MyPopover({
@@ -20,13 +22,14 @@ export function MyPopover({
   withArrow = false,
   open,
   onOpenChange,
+  className,
 }: MyPopoverProps) {
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         {trigger}
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-fit" withArrow={withArrow}>
+      <PopoverContent align={align} className={cn("w-fit", className)} withArrow={withArrow}>
         {content}
       </PopoverContent>
     </Popover>

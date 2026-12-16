@@ -3,16 +3,18 @@ import { Button } from '@/components/ui/button'
 import { ProgressBar } from '@/components/progress-bar'
 import { cn } from '@/lib/utils'
 import { formatDate, getTaskTotals, isCustomItem } from '../utils'
-import { type BrandingTask } from '../types'
+import { type BrandingTask, type Priority } from '../types'
+import { PriorityIndicator } from './priority-indicator'
 
 type Props = {
   task: BrandingTask
+  priority: Priority
   isSelected: boolean
   compact?: boolean
   onSelect: (id: string) => void
 }
 
-export const OrderRow = ({ task, isSelected, compact = false, onSelect }: Props) => {
+export const OrderRow = ({ task, priority, isSelected, compact = false, onSelect }: Props) => {
   const { done, total, isDone } = getTaskTotals(task)
   const hasCustom = task.orderItems.some(isCustomItem)
 
@@ -27,6 +29,7 @@ export const OrderRow = ({ task, isSelected, compact = false, onSelect }: Props)
     >
       <span className="flex items-baseline justify-between gap-2">
         <span className="flex min-w-0 items-baseline gap-2">
+          <PriorityIndicator priority={priority} />
           <span className={cn('shrink-0 text-[15px] md:text-[13.5px]', isSelected ? 'font-semibold text-primary' : 'font-medium')}>
             № {task.keycrmOrderId}
           </span>

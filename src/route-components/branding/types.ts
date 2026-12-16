@@ -31,3 +31,9 @@ export type ProductGroup = {
   total: number
   defect: number
 }
+
+export type Priority = 'high' | 'medium' | 'low'
+
+export type ImagePlacement = BrandingTask['imagePlacements'][number]
+
+export type OrderProduct = { name: string; sizes: string[] }

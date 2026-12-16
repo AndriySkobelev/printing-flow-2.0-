@@ -14,10 +14,13 @@ type Props = {
 
 export const DetailHeader = ({ task, onBack }: Props) => (
   <div className="flex flex-col gap-2 px-4 pt-3 md:px-5 md:pt-4">
-    <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2 self-start text-primary md:hidden">
-      <ChevronLeft className="size-5" />
-      Замовлення
-    </Button>
+    <div className="flex items-center justify-between gap-2 md:hidden">
+      <Button variant="ghost" size="sm" onClick={onBack} className="-ml-4 text-primary">
+        <ChevronLeft className="size-5" />
+        Замовлення
+      </Button>
+      <ModeToggle brandingTaskId={task._id} />
+    </div>
 
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <div className="flex min-w-0 items-center gap-1">
@@ -32,7 +35,7 @@ export const DetailHeader = ({ task, onBack }: Props) => (
         <b className="font-medium text-foreground tabular-nums">{formatDate(task.endDate)}</b>
         {task.keycrmManager && <> · {task.keycrmManager}</>}
       </span>
-      <div className="ml-auto">
+      <div className="ml-auto max-md:hidden">
         <ModeToggle brandingTaskId={task._id} />
       </div>
     </div>

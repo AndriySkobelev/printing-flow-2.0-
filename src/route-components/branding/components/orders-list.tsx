@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { getTaskTotals } from '../utils'
+import { getTaskPriority } from '../priority-rules'
 import { type BrandingTask } from '../types'
 import { OrderRow } from './order-row'
 import { OrdersToolbar, type OrdersView } from './orders-toolbar'
@@ -44,6 +45,7 @@ export const OrdersList = ({ tasks, selectedId, onSelect }: Props) => {
             <OrderRow
               key={task._id}
               task={task}
+              priority={getTaskPriority(task)}
               isSelected={selectedId === task._id}
               compact={view === 'grid'}
               onSelect={onSelect}

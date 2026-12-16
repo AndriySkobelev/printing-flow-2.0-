@@ -12,7 +12,7 @@ export const BrandingPage = () => {
   const { data: tasks = [] } = useBrandingTasks()
 
   useEffect(() => {
-    preloadFormFields(['FormInputNumber', 'TextAreaField', 'FormTextField', 'FormSelect'])
+    preloadFormFields(['FormInputNumber', 'FormTextNumberField', 'TextAreaField', 'FormTextField', 'FormSelect'])
   }, [])
 
   const selectedTask = tasks.find(t => t._id === selectedId) ?? null
@@ -35,7 +35,6 @@ export const BrandingPage = () => {
                 task={selectedTask}
                 tasks={tasks}
                 onBack={() => setSelectedId(null)}
-                onSelect={setSelectedId}
               />
             )
             : <EmptyDetail />}

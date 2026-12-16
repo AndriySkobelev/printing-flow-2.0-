@@ -2,6 +2,7 @@ import { v } from 'convex/values'
 import { query, mutation } from '../_generated/server'
 import { type Id } from '../_generated/dataModel'
 import { getAuthUserId } from '@convex-dev/auth/server'
+import { UTCDate } from '@date-fns/utc'
 import { itemNeedsBranding, advanceOrderToInProgress } from './orders'
 
 // ─── QUERIES ────────────────────────────────────────────────────────────────
@@ -23,9 +24,14 @@ export const getAllBrandingTasks = query({
           .query('brandingLogs')
           .withIndex('by_brandingTask', q => q.eq('brandingTaskId', task._id))
           .collect();
+        const imagePlacements = await ctx.db
+          .query('imagePlacements')
+          .withIndex('by_productionOrder', q => q.eq('productionOrderId', task.productionOrderId))
+          .collect();
 
         return {
           ...task,
+          imagePlacements,
           keycrmManager:   productionOrder?.keycrmManager   ?? null,
           plannedShipDate: productionOrder?.plannedShipDate ?? null,
           attachedFiles:   productionOrder?.attachedFiles   ?? [],
@@ -253,5 +259,72 @@ export const addFilesToOrder = mutation({
 
     if (added.length > 0) await ctx.db.patch(productionOrderId, { attachedFiles: [...existing, ...added] });
     return added.length;
+  },
+});
+
+export const generateImageUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error('Not authenticated');
+    return ctx.storage.generateUploadUrl();
+  },
+});
+
+export const addUploadedImage = mutation({
+  args: {
+    productionOrderId: v.id('productionOrders'),
+    storageId: v.id('_storage'),
+    name: v.string(),
+    contentType: v.optional(v.string()),
+  },
+  handler: async (ctx, { productionOrderId, storageId, name, contentType }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error('Not authenticated');
+
+    const url = await ctx.storage.getUrl(storageId);
+    if (!url) throw new Error('File not found in storage');
+    const order = await ctx.db.get(productionOrderId);
+    if (!order) throw new Error('Order not found');
+
+    await ctx.db.patch(productionOrderId, { attachedFiles: [...(order.attachedFiles ?? []), { url, name, contentType }] });
+  },
+});
+
+const placementElementV = v.object({
+  name: v.string(),
+  sizes: v.array(v.object({ size: v.string(), cm: v.number() })),
+});
+
+// Saving with no elements clears the image's placement.
+export const saveImagePlacement = mutation({
+  args: {
+    productionOrderId: v.id('productionOrders'),
+    imageUrl: v.string(),
+    productName: v.string(),
+    elements: v.array(placementElementV),
+  },
+  handler: async (ctx, { productionOrderId, imageUrl, productName, elements }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error('Not authenticated');
+
+    const existing = (await ctx.db
+      .query('imagePlacements')
+      .withIndex('by_productionOrder', q => q.eq('productionOrderId', productionOrderId))
+      .collect())
+      .find(p => p.imageUrl === imageUrl);
+
+    const filled = elements
+      .map(e => ({ name: e.name.trim(), sizes: e.sizes.filter(s => s.cm > 0) }))
+      .filter(e => e.name && e.sizes.length > 0);
+
+    if (filled.length === 0) {
+      if (existing) await ctx.db.delete(existing._id);
+      return;
+    }
+
+    const doc = { productName, elements: filled, updatedBy: userId, updatedAt: new UTCDate().getTime() };
+    if (existing) await ctx.db.patch(existing._id, doc);
+    else await ctx.db.insert('imagePlacements', { productionOrderId, imageUrl, ...doc });
   },
 });

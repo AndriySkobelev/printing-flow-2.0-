@@ -28,8 +28,10 @@ const previewIcons = {
   close: <X className="size-5" />,
 }
 
-// only zoom controls — no rotate/flip, per how this app's viewer is meant to behave
-const renderZoomToolbar = (_: unknown, { transform, actions }: { transform: { scale: number }; actions: { onZoomIn: () => void; onZoomOut: () => void } }) => (
+// zoom controls only, no rotate/flip, per how this app's viewer is meant to behave; callers may add their own
+type ToolbarInfo = { current?: number; transform: { scale: number }; actions: { onZoomIn: () => void; onZoomOut: () => void } }
+
+const renderZoomToolbar = (extra?: (current: number) => React.ReactNode) => (_: unknown, { current = 0, transform, actions }: ToolbarInfo) => (
   <div className="flex items-center gap-1 rounded-full bg-black/40 px-1.5 py-1 text-white">
     <Button
       type="button"
@@ -50,6 +52,7 @@ const renderZoomToolbar = (_: unknown, { transform, actions }: { transform: { sc
     >
       <ZoomIn className="size-4" />
     </Button>
+    {extra?.(current)}
   </div>
 )
 
@@ -79,7 +82,14 @@ export const LIGHTBOX_CLASS = 'app-lightbox'
 
 // shared by every "click a thumbnail to zoom" spot in the app — a full-screen,
 // swipeable/zoomable image viewer (pan, wheel zoom, pinch, double-click zoom)
-export const LightboxGroup = ({ images, lightbox }: { images: string[]; lightbox: LightboxState }) => (
+type LightboxGroupProps = {
+  images: string[]
+  lightbox: LightboxState
+  // Extra toolbar controls for the image being viewed.
+  toolbarExtra?: (current: number) => React.ReactNode
+}
+
+export const LightboxGroup = ({ images, lightbox, toolbarExtra }: LightboxGroupProps) => (
   <Image.PreviewGroup
     items={images}
     icons={previewIcons}
@@ -89,7 +99,7 @@ export const LightboxGroup = ({ images, lightbox }: { images: string[]; lightbox
       current:         lightbox.current,
       onVisibleChange: lightbox.onVisibleChange,
       onChange:        lightbox.onChangeCurrent,
-      toolbarRender:   renderZoomToolbar,
+      toolbarRender:   renderZoomToolbar(toolbarExtra),
       scaleStep:       0.5,
       maxScale:        4,
     }}
@@ -102,9 +112,11 @@ type Props = {
   files: AttachedFile[]
   className?: string
   thumbClassName?: string
+  renderOverlay?: (url: string) => React.ReactNode
+  renderLightboxExtra?: (url: string) => React.ReactNode
 }
 
-export const ImagesSection = memo(({ files, className, thumbClassName }: Props) => {
+export const ImagesSection = memo(({ files, className, thumbClassName, renderOverlay, renderLightboxExtra }: Props) => {
   const lightbox = useLightbox()
 
   const images = useMemo(() => files.filter(isImage), [files])
@@ -118,22 +130,28 @@ export const ImagesSection = memo(({ files, className, thumbClassName }: Props) 
         {images.map((file, index) => {
           const url = getUrl(file)
           return (
-            <Button
-              key={`${url}-${index}`}
-              type="button"
-              variant="ghost"
-              onClick={() => lightbox.open(index)}
-              className={cn('group relative size-20 flex-none overflow-hidden rounded-lg border bg-muted p-0 transform-gpu', thumbClassName)}
-            >
-              <img src={url} alt="" decoding="async" className="h-full w-full object-cover" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <ZoomIn className="size-5 text-white" />
-              </div>
-            </Button>
+            <div key={`${url}-${index}`} className="relative flex-none">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => lightbox.open(index)}
+                className={cn('group relative size-20 flex-none overflow-hidden rounded-lg border bg-muted p-0 transform-gpu', thumbClassName)}
+              >
+                <img src={url} alt="" decoding="async" className="h-full w-full object-cover" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <ZoomIn className="size-5 text-white" />
+                </div>
+              </Button>
+              {renderOverlay?.(url)}
+            </div>
           )
         })}
       </div>
-      <LightboxGroup images={imageUrls} lightbox={lightbox} />
+      <LightboxGroup
+        images={imageUrls}
+        lightbox={lightbox}
+        toolbarExtra={renderLightboxExtra && (current => renderLightboxExtra(imageUrls[current]))}
+      />
     </section>
   )
 })

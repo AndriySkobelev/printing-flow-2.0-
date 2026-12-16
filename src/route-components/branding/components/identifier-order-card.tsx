@@ -1,7 +1,6 @@
 import { Check, Plus } from 'lucide-react'
 import { type Id } from 'convex/_generated/dataModel'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { formatDate } from '../utils'
 import { useAddFilesToOrder } from '../actions'
 import { type BrandingTask } from '../types'
@@ -11,10 +10,9 @@ import { IdentifierPhoto } from './identifier-photo'
 type Props = {
   task: BrandingTask
   current: BrandingTask
-  onSelect: (id: string) => void
 }
 
-export const IdentifierOrderCard = ({ task, current, onSelect }: Props) => {
+export const IdentifierOrderCard = ({ task, current }: Props) => {
   const { mutate: addFiles, isPending } = useAddFilesToOrder()
   const isCurrent = task._id === current._id
   const images = ((task.attachedFiles ?? []) as AttachedFile[]).filter(isImage)
@@ -25,13 +23,7 @@ export const IdentifierOrderCard = ({ task, current, onSelect }: Props) => {
     addFiles({ productionOrderId: current.productionOrderId as Id<'productionOrders'>, files })
 
   return (
-    <div
-      onClick={() => !isCurrent && onSelect(task._id)}
-      className={cn(
-        'flex flex-col gap-3 rounded-lg border border-border bg-card p-3',
-        !isCurrent && 'cursor-pointer transition-colors hover:border-ring',
-      )}
-    >
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3">
       <div className="flex items-center justify-between gap-2 max-md:order-first md:order-2">
         <span className="flex items-center gap-2 text-sm font-medium tabular-nums">
           № {task.keycrmOrderId}
@@ -63,7 +55,7 @@ export const IdentifierOrderCard = ({ task, current, onSelect }: Props) => {
           variant="outline"
           size="sm"
           disabled={isPending}
-          onClick={e => { e.stopPropagation(); add(missing) }}
+          onClick={() => add(missing)}
           className="order-3 w-full shadow-none"
         >
           <Plus className="size-3.5" />

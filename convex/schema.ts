@@ -16,6 +16,7 @@ import {
   sewingSubTasksTable,
   sewingLogsTable,
   brandingTasksTable,
+  imagePlacementsTable,
   brandingLogsTable,
   packagingTasksTable,
   packagingLogsTable,
@@ -273,6 +274,7 @@ export default defineSchema({
   fabricColors: fabricColorsTable
     .index('by_name', ['name']),
   brandingLogs: brandingLogsTable,
+  imagePlacements: imagePlacementsTable,
   packagingTasks: packagingTasksTable,
   packagingLogs: packagingLogsTable,
   subcontractorTasks: subcontractorTasksTable,

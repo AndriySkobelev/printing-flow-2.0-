@@ -9,7 +9,6 @@ type Props = {
   found: BrandingTask[]
   query: string
   onQueryChange: (query: string) => void
-  onSelect: (id: string) => void
 }
 
 const ordersWord = (n: number) => {
@@ -19,7 +18,7 @@ const ordersWord = (n: number) => {
   return 'замовлень'
 }
 
-export const IdentifierOrders = ({ current, found, query, onQueryChange, onSelect }: Props) => (
+export const IdentifierOrders = ({ current, found, query, onQueryChange }: Props) => (
   <div className="flex flex-col gap-3">
     <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
       <div className="relative md:w-[340px]">
@@ -51,7 +50,7 @@ export const IdentifierOrders = ({ current, found, query, onQueryChange, onSelec
 
     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
       {found.map(task => (
-        <IdentifierOrderCard key={task._id} task={task} current={current} onSelect={onSelect} />
+        <IdentifierOrderCard key={task._id} task={task} current={current} />
       ))}
     </div>
   </div>

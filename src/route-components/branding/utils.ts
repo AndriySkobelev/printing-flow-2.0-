@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { UTCDate } from '@date-fns/utc'
-import { type BrandingLog, type BrandingTask, type ColorRow, type OrderItem, type ProductGroup, type ProgressItem } from './types'
+import { type BrandingLog, type BrandingTask, type ColorRow, type OrderItem, type OrderProduct, type ProductGroup, type ProgressItem } from './types'
 
 export const formatDate = (ts?: number | null, pattern = 'dd.MM.yy') =>
   ts ? format(new UTCDate(ts), pattern) : '—'
@@ -86,3 +86,9 @@ export const findByIdentifier = (tasks: BrandingTask[], query: string, currentId
     .filter(t => (t.identifierName ?? '').toLowerCase().includes(q))
     .sort((a, b) => Number(b._id === currentId) - Number(a._id === currentId) || (b.endDate ?? 0) - (a.endDate ?? 0))
 }
+
+export const getOrderProducts = (items: OrderItem[]): OrderProduct[] =>
+  unique(items.map(i => i.name)).map(name => ({
+    name,
+    sizes: unique(items.filter(i => i.name === name).map(i => i.size)).sort(compareSizes),
+  }))

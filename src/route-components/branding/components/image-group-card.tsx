@@ -7,6 +7,10 @@ import { useBrandingGroupsStore, type ImageGroupAssignment } from '../store'
 import { type BrandingTask, type ProgressItem } from '../types'
 import { useLightbox, LightboxGroup } from './images-section'
 import { ProductItemCard } from './product-item-card'
+import { PlacementButton } from './placement-button'
+import { PlacementSummary } from './placement-summary'
+import { PlacementInfoPopover } from './placement-info-popover'
+import { usePlacementDialog } from '../use-placement-dialog'
 
 // Stable fallback references — a fresh `[]`/`{}` on every selector call would
 // make zustand think the state changed on every render, causing an infinite
@@ -30,6 +34,8 @@ export const ImageGroupCard = ({ task, imageUrl, imageIndex, images, orderItems 
   const allAssignments = useBrandingGroupsStore(s => s.assignmentsByOrder[orderId] ?? EMPTY_ORDER_ASSIGNMENTS)
   const addAssignment = useBrandingGroupsStore(s => s.addAssignment)
   const removeAssignment = useBrandingGroupsStore(s => s.removeAssignment)
+  const openPlacement = usePlacementDialog(task._id)
+  const placement = task.imagePlacements.find(p => p.imageUrl === imageUrl)
 
   const availableProducts = useMemo(() => {
     const assigned: Record<string, number> = {}
@@ -43,15 +49,32 @@ export const ImageGroupCard = ({ task, imageUrl, imageIndex, images, orderItems 
 
   return (
     <div className="flex flex-col gap-3 border-b border-divider py-3 last:border-b-0 sm:flex-row">
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={() => lightbox.open(imageIndex)}
-        className="relative size-24 shrink-0 overflow-hidden rounded-lg border bg-muted p-0"
-      >
-        <img src={imageUrl} alt="" decoding="async" className="h-full w-full object-cover" />
-      </Button>
-      <LightboxGroup images={images} lightbox={lightbox} />
+      <div className="flex shrink-0 flex-col gap-2 sm:w-40">
+        <div className="relative size-24">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => lightbox.open(imageIndex)}
+            className="relative size-24 overflow-hidden rounded-lg border bg-muted p-0"
+          >
+            <img src={imageUrl} alt="" decoding="async" className="h-full w-full object-cover" />
+          </Button>
+          <PlacementButton
+            isFilled={!!placement}
+            onClick={() => openPlacement(imageUrl)}
+            className="absolute top-0 right-0"
+          />
+        </div>
+        {placement && <PlacementSummary placement={placement} />}
+      </div>
+      <LightboxGroup
+        images={images}
+        lightbox={lightbox}
+        toolbarExtra={current => {
+          const shown = task.imagePlacements.find(p => p.imageUrl === images[current])
+          return shown && <PlacementInfoPopover placement={shown} />
+        }}
+      />
 
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
         {assignments.map(a => {
