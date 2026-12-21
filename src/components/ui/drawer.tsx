@@ -65,7 +65,7 @@ const DrawerContent = ({
       {...props}
     >
       {(direction === "bottom" || direction === "top") && (
-        <div className="bg-muted mx-auto mt-4 h-2 w-25 rounded-full" />
+        <DrawerPrimitive.Handle preventCycle className="bg-muted! mt-4 h-2! w-25! shrink-0 rounded-full opacity-100!" />
       )}
       {children}
     </DrawerPrimitive.Content>

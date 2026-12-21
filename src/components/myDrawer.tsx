@@ -10,7 +10,10 @@ import {
   DrawerClose
 } from "./ui/drawer";
 import { Button } from "@/components/ui/button";
-import { useKeyboardFit } from "@/hooks/use-keyboard-fit";
+
+// iPadOS reports itself as a Mac.
+const isIOS = () =>
+  /^(iPhone|iPad)/.test(navigator.platform) || (/^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
 
 type FooterProps = {
   formId?: string,
@@ -64,12 +67,19 @@ const MyDrawer = ({
   description?: React.ReactNode | null,
   setIsLoading?: (isLoading: boolean) => void,
 }) => {
-  const keyboardFit = useKeyboardFit(direction === 'bottom')
-
-  // vaul's own keyboard handling (repositionInputs) pushes a tall sheet off the
-  // top and then freezes its height.
   return (
-    <Drawer open={open} onOpenChange={setOpen} dismissible={outerClose} direction={direction} repositionInputs={false}>
+    <Drawer
+      open={open}
+      onOpenChange={setOpen}
+      dismissible={outerClose}
+      direction={direction}
+      // On iOS this also stops Safari from panning the page to a focused field.
+      // Android resizes the page for the keyboard (interactive-widget in __root),
+      // and vaul moving the sheet on top of that pushes it off the screen.
+      repositionInputs={isIOS()}
+      // Otherwise every touch, on a field too, counts as the start of a swipe.
+      handleOnly={direction === 'bottom'}
+    >
       {
         trigger
         ? <DrawerTrigger asChild>
@@ -77,7 +87,7 @@ const MyDrawer = ({
           </DrawerTrigger>
         : null
       }
-      <DrawerContent className={clsx('flex flex-col', className)} style={keyboardFit} direction={direction}>
+      <DrawerContent className={clsx('flex flex-col', className)} direction={direction}>
         {
           isLoading && (
             <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-white/60 z-50 rounded-t-[10px]">
