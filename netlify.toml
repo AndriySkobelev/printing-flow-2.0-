@@ -1,5 +1,6 @@
 [build]
-  command = "vite build"
+  # React ships its slower development build unless this is set.
+  command = "NODE_ENV=production vite build"
   publish = "dist/client"
 
 [dev]
