@@ -22,7 +22,9 @@ export const usePlacementDialog = (brandingTaskId: string) => {
         content: <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">{content(closeDrawer)}</div>,
         outerClose: true,
         hideCloseButton: true,
-        className: 'h-[92dvh]',
+        // A fixed gap, not a share of the height: Chrome drops the bar above the
+        // keyboard for a frame on every field change, and a relative top would jump.
+        className: 'h-[calc(100dvh-2.5rem)]',
       })
       return
     }
