@@ -43,7 +43,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         // Android then lays the page out above the keyboard instead of panning it on every focus.
         content: 'width=device-width, initial-scale=1, interactive-widget=resizes-content',
       },
-      { name: 'theme-color', content: '#021b33' },
+      { name: 'theme-color', content: '#fafafa' },
       { name: 'mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-title', content: 'LiubeGolube Production' },
