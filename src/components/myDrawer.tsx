@@ -47,7 +47,6 @@ const MyDrawer = ({
   outerClose = false,
   hideCloseButton = false,
   direction = 'bottom',
-  fitKeyboard = false,
 }: {
   open?: boolean,
   formId?: string,
@@ -56,7 +55,6 @@ const MyDrawer = ({
   isLoading?: boolean,
   outerClose?: boolean,
   hideCloseButton?: boolean,
-  fitKeyboard?: boolean,
   direction?: 'top' | 'bottom' | 'left' | 'right',
   title?: React.ReactNode,
   trigger?: React.ReactNode,
@@ -66,10 +64,12 @@ const MyDrawer = ({
   description?: React.ReactNode | null,
   setIsLoading?: (isLoading: boolean) => void,
 }) => {
-  const keyboardFit = useKeyboardFit(fitKeyboard)
+  const keyboardFit = useKeyboardFit(direction === 'bottom')
 
+  // vaul's own keyboard handling (repositionInputs) pushes a tall sheet off the
+  // top and then freezes its height.
   return (
-    <Drawer open={open} onOpenChange={setOpen} dismissible={outerClose} direction={direction} repositionInputs={!fitKeyboard}>
+    <Drawer open={open} onOpenChange={setOpen} dismissible={outerClose} direction={direction} repositionInputs={false}>
       {
         trigger
         ? <DrawerTrigger asChild>

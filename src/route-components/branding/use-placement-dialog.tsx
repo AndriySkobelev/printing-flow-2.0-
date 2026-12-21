@@ -22,7 +22,6 @@ export const usePlacementDialog = (brandingTaskId: string) => {
         content: <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">{content(closeDrawer)}</div>,
         outerClose: true,
         hideCloseButton: true,
-        fitKeyboard: true,
         className: 'h-[92dvh]',
       })
       return
