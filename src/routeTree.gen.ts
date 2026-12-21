@@ -21,7 +21,6 @@ import { Route as AuthenticatedAppStockBalanceRouteImport } from './routes/_auth
 import { Route as AuthenticatedAppSpecificationsRouteImport } from './routes/_authenticated/app/specifications'
 import { Route as AuthenticatedAppSewingTasksRouteImport } from './routes/_authenticated/app/sewing-tasks'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app/settings'
-import { Route as AuthenticatedAppRegisterRouteImport } from './routes/_authenticated/app/register'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app/profile'
 import { Route as AuthenticatedAppProductsRouteImport } from './routes/_authenticated/app/products'
 import { Route as AuthenticatedAppProductionOrdersRouteImport } from './routes/_authenticated/app/production-orders'
@@ -31,7 +30,6 @@ import { Route as AuthenticatedAppPlannerRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppPackingListRouteImport } from './routes/_authenticated/app/packing-list'
 import { Route as AuthenticatedAppOrderProcessingRouteImport } from './routes/_authenticated/app/order-processing'
 import { Route as AuthenticatedAppMaterialsRouteImport } from './routes/_authenticated/app/materials'
-import { Route as AuthenticatedAppLoginRouteImport } from './routes/_authenticated/app/login'
 import { Route as AuthenticatedAppInventoryMovementRouteImport } from './routes/_authenticated/app/inventory-movement'
 import { Route as AuthenticatedAppFabricsRouteImport } from './routes/_authenticated/app/fabrics'
 import { Route as AuthenticatedAppExtraWorksRouteImport } from './routes/_authenticated/app/extra-works'
@@ -106,12 +104,6 @@ const AuthenticatedAppSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
-const AuthenticatedAppRegisterRoute =
-  AuthenticatedAppRegisterRouteImport.update({
-    id: '/register',
-    path: '/register',
-    getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
 const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -164,11 +156,6 @@ const AuthenticatedAppMaterialsRoute =
     path: '/materials',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
-const AuthenticatedAppLoginRoute = AuthenticatedAppLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AuthenticatedAppRouteRoute,
-} as any)
 const AuthenticatedAppInventoryMovementRoute =
   AuthenticatedAppInventoryMovementRouteImport.update({
     id: '/inventory-movement',
@@ -225,7 +212,6 @@ export interface FileRoutesByFullPath {
   '/app/extra-works': typeof AuthenticatedAppExtraWorksRoute
   '/app/fabrics': typeof AuthenticatedAppFabricsRoute
   '/app/inventory-movement': typeof AuthenticatedAppInventoryMovementRoute
-  '/app/login': typeof AuthenticatedAppLoginRoute
   '/app/materials': typeof AuthenticatedAppMaterialsRoute
   '/app/order-processing': typeof AuthenticatedAppOrderProcessingRoute
   '/app/packing-list': typeof AuthenticatedAppPackingListRoute
@@ -235,7 +221,6 @@ export interface FileRoutesByFullPath {
   '/app/production-orders': typeof AuthenticatedAppProductionOrdersRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
-  '/app/register': typeof AuthenticatedAppRegisterRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/sewing-tasks': typeof AuthenticatedAppSewingTasksRoute
   '/app/specifications': typeof AuthenticatedAppSpecificationsRoute
@@ -257,7 +242,6 @@ export interface FileRoutesByTo {
   '/app/extra-works': typeof AuthenticatedAppExtraWorksRoute
   '/app/fabrics': typeof AuthenticatedAppFabricsRoute
   '/app/inventory-movement': typeof AuthenticatedAppInventoryMovementRoute
-  '/app/login': typeof AuthenticatedAppLoginRoute
   '/app/materials': typeof AuthenticatedAppMaterialsRoute
   '/app/order-processing': typeof AuthenticatedAppOrderProcessingRoute
   '/app/packing-list': typeof AuthenticatedAppPackingListRoute
@@ -267,7 +251,6 @@ export interface FileRoutesByTo {
   '/app/production-orders': typeof AuthenticatedAppProductionOrdersRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
-  '/app/register': typeof AuthenticatedAppRegisterRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/sewing-tasks': typeof AuthenticatedAppSewingTasksRoute
   '/app/specifications': typeof AuthenticatedAppSpecificationsRoute
@@ -291,7 +274,6 @@ export interface FileRoutesById {
   '/_authenticated/app/extra-works': typeof AuthenticatedAppExtraWorksRoute
   '/_authenticated/app/fabrics': typeof AuthenticatedAppFabricsRoute
   '/_authenticated/app/inventory-movement': typeof AuthenticatedAppInventoryMovementRoute
-  '/_authenticated/app/login': typeof AuthenticatedAppLoginRoute
   '/_authenticated/app/materials': typeof AuthenticatedAppMaterialsRoute
   '/_authenticated/app/order-processing': typeof AuthenticatedAppOrderProcessingRoute
   '/_authenticated/app/packing-list': typeof AuthenticatedAppPackingListRoute
@@ -301,7 +283,6 @@ export interface FileRoutesById {
   '/_authenticated/app/production-orders': typeof AuthenticatedAppProductionOrdersRoute
   '/_authenticated/app/products': typeof AuthenticatedAppProductsRoute
   '/_authenticated/app/profile': typeof AuthenticatedAppProfileRoute
-  '/_authenticated/app/register': typeof AuthenticatedAppRegisterRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/sewing-tasks': typeof AuthenticatedAppSewingTasksRoute
   '/_authenticated/app/specifications': typeof AuthenticatedAppSpecificationsRoute
@@ -325,7 +306,6 @@ export interface FileRouteTypes {
     | '/app/extra-works'
     | '/app/fabrics'
     | '/app/inventory-movement'
-    | '/app/login'
     | '/app/materials'
     | '/app/order-processing'
     | '/app/packing-list'
@@ -335,7 +315,6 @@ export interface FileRouteTypes {
     | '/app/production-orders'
     | '/app/products'
     | '/app/profile'
-    | '/app/register'
     | '/app/settings'
     | '/app/sewing-tasks'
     | '/app/specifications'
@@ -357,7 +336,6 @@ export interface FileRouteTypes {
     | '/app/extra-works'
     | '/app/fabrics'
     | '/app/inventory-movement'
-    | '/app/login'
     | '/app/materials'
     | '/app/order-processing'
     | '/app/packing-list'
@@ -367,7 +345,6 @@ export interface FileRouteTypes {
     | '/app/production-orders'
     | '/app/products'
     | '/app/profile'
-    | '/app/register'
     | '/app/settings'
     | '/app/sewing-tasks'
     | '/app/specifications'
@@ -390,7 +367,6 @@ export interface FileRouteTypes {
     | '/_authenticated/app/extra-works'
     | '/_authenticated/app/fabrics'
     | '/_authenticated/app/inventory-movement'
-    | '/_authenticated/app/login'
     | '/_authenticated/app/materials'
     | '/_authenticated/app/order-processing'
     | '/_authenticated/app/packing-list'
@@ -400,7 +376,6 @@ export interface FileRouteTypes {
     | '/_authenticated/app/production-orders'
     | '/_authenticated/app/products'
     | '/_authenticated/app/profile'
-    | '/_authenticated/app/register'
     | '/_authenticated/app/settings'
     | '/_authenticated/app/sewing-tasks'
     | '/_authenticated/app/specifications'
@@ -507,13 +482,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/app/register': {
-      id: '/_authenticated/app/register'
-      path: '/register'
-      fullPath: '/app/register'
-      preLoaderRoute: typeof AuthenticatedAppRegisterRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
     '/_authenticated/app/profile': {
       id: '/_authenticated/app/profile'
       path: '/profile'
@@ -575,13 +543,6 @@ declare module '@tanstack/react-router' {
       path: '/materials'
       fullPath: '/app/materials'
       preLoaderRoute: typeof AuthenticatedAppMaterialsRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/login': {
-      id: '/_authenticated/app/login'
-      path: '/login'
-      fullPath: '/app/login'
-      preLoaderRoute: typeof AuthenticatedAppLoginRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/app/inventory-movement': {
@@ -648,7 +609,6 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppExtraWorksRoute: typeof AuthenticatedAppExtraWorksRoute
   AuthenticatedAppFabricsRoute: typeof AuthenticatedAppFabricsRoute
   AuthenticatedAppInventoryMovementRoute: typeof AuthenticatedAppInventoryMovementRoute
-  AuthenticatedAppLoginRoute: typeof AuthenticatedAppLoginRoute
   AuthenticatedAppMaterialsRoute: typeof AuthenticatedAppMaterialsRoute
   AuthenticatedAppOrderProcessingRoute: typeof AuthenticatedAppOrderProcessingRoute
   AuthenticatedAppPackingListRoute: typeof AuthenticatedAppPackingListRoute
@@ -658,7 +618,6 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppProductionOrdersRoute: typeof AuthenticatedAppProductionOrdersRoute
   AuthenticatedAppProductsRoute: typeof AuthenticatedAppProductsRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
-  AuthenticatedAppRegisterRoute: typeof AuthenticatedAppRegisterRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppSewingTasksRoute: typeof AuthenticatedAppSewingTasksRoute
   AuthenticatedAppSpecificationsRoute: typeof AuthenticatedAppSpecificationsRoute
@@ -679,7 +638,6 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppFabricsRoute: AuthenticatedAppFabricsRoute,
   AuthenticatedAppInventoryMovementRoute:
     AuthenticatedAppInventoryMovementRoute,
-  AuthenticatedAppLoginRoute: AuthenticatedAppLoginRoute,
   AuthenticatedAppMaterialsRoute: AuthenticatedAppMaterialsRoute,
   AuthenticatedAppOrderProcessingRoute: AuthenticatedAppOrderProcessingRoute,
   AuthenticatedAppPackingListRoute: AuthenticatedAppPackingListRoute,
@@ -690,7 +648,6 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppProductionOrdersRoute: AuthenticatedAppProductionOrdersRoute,
   AuthenticatedAppProductsRoute: AuthenticatedAppProductsRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
-  AuthenticatedAppRegisterRoute: AuthenticatedAppRegisterRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppSewingTasksRoute: AuthenticatedAppSewingTasksRoute,
   AuthenticatedAppSpecificationsRoute: AuthenticatedAppSpecificationsRoute,
