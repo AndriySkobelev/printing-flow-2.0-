@@ -26,7 +26,7 @@ export const withProgress = (items: OrderItem[], logs: BrandingLog[]): ProgressI
 
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', 'XXXL', '4XL', '5XL', 'OS']
 
-const compareSizes = (a: string, b: string) => {
+export const compareSizes = (a: string, b: string) => {
   const ia = SIZE_ORDER.indexOf(a.toUpperCase())
   const ib = SIZE_ORDER.indexOf(b.toUpperCase())
   if (ia !== -1 && ib !== -1) return ia - ib

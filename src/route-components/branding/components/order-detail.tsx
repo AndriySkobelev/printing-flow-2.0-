@@ -13,7 +13,7 @@ import { LogsTable } from './logs-table'
 import { TabLabel } from './tab-label'
 import { IdentifierOrders } from './identifier-orders'
 import { PlacementButton } from './placement-button'
-import { PlacementInfoPopover } from './placement-info-popover'
+import { PlacementInfoPanel } from './placement-info-panel'
 import { usePlacementDialog } from '../use-placement-dialog'
 
 type Props = {
@@ -47,12 +47,11 @@ export const OrderDetail = ({ task, tasks, onBack }: Props) => {
                 <PlacementButton
                   isFilled={task.imagePlacements.some(p => p.imageUrl === url)}
                   onClick={() => openPlacement(url)}
-                  className="absolute top-0 right-0"
                 />
               )}
-              renderLightboxExtra={url => {
+              renderLightboxExtra={(url, isViewerOpen) => {
                 const placement = task.imagePlacements.find(p => p.imageUrl === url)
-                return placement && <PlacementInfoPopover placement={placement} />
+                return placement && <PlacementInfoPanel placement={placement} isViewerOpen={isViewerOpen} />
               }}
             />
           )}

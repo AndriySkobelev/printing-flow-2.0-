@@ -85,8 +85,9 @@ export const LIGHTBOX_CLASS = 'app-lightbox'
 type LightboxGroupProps = {
   images: string[]
   lightbox: LightboxState
-  // Extra toolbar controls for the image being viewed.
-  toolbarExtra?: (current: number) => React.ReactNode
+  // Extra toolbar controls for the image being viewed. The toolbar outlives
+  // closing by its fade-out; isViewerOpen turns false as soon as that starts.
+  toolbarExtra?: (current: number, isViewerOpen: boolean) => React.ReactNode
 }
 
 export const LightboxGroup = ({ images, lightbox, toolbarExtra }: LightboxGroupProps) => (
@@ -99,7 +100,7 @@ export const LightboxGroup = ({ images, lightbox, toolbarExtra }: LightboxGroupP
       current:         lightbox.current,
       onVisibleChange: lightbox.onVisibleChange,
       onChange:        lightbox.onChangeCurrent,
-      toolbarRender:   renderZoomToolbar(toolbarExtra),
+      toolbarRender:   renderZoomToolbar(toolbarExtra && (current => toolbarExtra(current, lightbox.visible))),
       scaleStep:       0.5,
       maxScale:        4,
     }}
@@ -113,7 +114,7 @@ type Props = {
   className?: string
   thumbClassName?: string
   renderOverlay?: (url: string) => React.ReactNode
-  renderLightboxExtra?: (url: string) => React.ReactNode
+  renderLightboxExtra?: (url: string, isViewerOpen: boolean) => React.ReactNode
 }
 
 export const ImagesSection = memo(({ files, className, thumbClassName, renderOverlay, renderLightboxExtra }: Props) => {
@@ -130,7 +131,7 @@ export const ImagesSection = memo(({ files, className, thumbClassName, renderOve
         {images.map((file, index) => {
           const url = getUrl(file)
           return (
-            <div key={`${url}-${index}`} className="relative flex-none">
+            <div key={`${url}-${index}`} className="group/thumb relative flex flex-none">
               <Button
                 type="button"
                 variant="ghost"
@@ -150,7 +151,7 @@ export const ImagesSection = memo(({ files, className, thumbClassName, renderOve
       <LightboxGroup
         images={imageUrls}
         lightbox={lightbox}
-        toolbarExtra={renderLightboxExtra && (current => renderLightboxExtra(imageUrls[current]))}
+        toolbarExtra={renderLightboxExtra && ((current, isViewerOpen) => renderLightboxExtra(imageUrls[current], isViewerOpen))}
       />
     </section>
   )

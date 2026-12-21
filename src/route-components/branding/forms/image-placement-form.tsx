@@ -84,7 +84,7 @@ export const ImagePlacementForm = ({ imageUrl, products, placement, isPending, o
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <form.AppField
             name="productName"
-            children={f => <f.FormSelect placeholder="Виріб" options={products.map(p => ({ value: p.name, label: p.name }))} />}
+            children={f => <f.FormSelect placeholder="Виріб" isSearchable={false} options={products.map(p => ({ value: p.name, label: p.name }))} />}
           />
           <div className="flex items-center gap-2">
             <form.AppField name="newElement" children={f => <f.FormTextField placeholder="Свій елемент" />} />

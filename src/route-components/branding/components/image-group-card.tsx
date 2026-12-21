@@ -9,7 +9,7 @@ import { useLightbox, LightboxGroup } from './images-section'
 import { ProductItemCard } from './product-item-card'
 import { PlacementButton } from './placement-button'
 import { PlacementSummary } from './placement-summary'
-import { PlacementInfoPopover } from './placement-info-popover'
+import { PlacementInfoPanel } from './placement-info-panel'
 import { usePlacementDialog } from '../use-placement-dialog'
 
 // Stable fallback references — a fresh `[]`/`{}` on every selector call would
@@ -50,7 +50,7 @@ export const ImageGroupCard = ({ task, imageUrl, imageIndex, images, orderItems 
   return (
     <div className="flex flex-col gap-3 border-b border-divider py-3 last:border-b-0 sm:flex-row">
       <div className="flex shrink-0 flex-col gap-2 sm:w-40">
-        <div className="relative size-24">
+        <div className="group/thumb relative size-24">
           <Button
             type="button"
             variant="ghost"
@@ -62,7 +62,6 @@ export const ImageGroupCard = ({ task, imageUrl, imageIndex, images, orderItems 
           <PlacementButton
             isFilled={!!placement}
             onClick={() => openPlacement(imageUrl)}
-            className="absolute top-0 right-0"
           />
         </div>
         {placement && <PlacementSummary placement={placement} />}
@@ -70,9 +69,9 @@ export const ImageGroupCard = ({ task, imageUrl, imageIndex, images, orderItems 
       <LightboxGroup
         images={images}
         lightbox={lightbox}
-        toolbarExtra={current => {
+        toolbarExtra={(current, isViewerOpen) => {
           const shown = task.imagePlacements.find(p => p.imageUrl === images[current])
-          return shown && <PlacementInfoPopover placement={shown} />
+          return shown && <PlacementInfoPanel placement={shown} isViewerOpen={isViewerOpen} />
         }}
       />
 

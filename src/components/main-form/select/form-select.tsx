@@ -98,12 +98,14 @@ interface FormSelectProps {
   // Multi select: keep picked values on one line and scroll them sideways
   // instead of letting the input grow taller with every value.
   singleLine?: boolean;
+  // Off for short lists: on a phone the search input brings up the keyboard.
+  isSearchable?: boolean;
   modeOption?: keyof OptionTypes;
   valueMode?: 'value' | 'object';
   options: Array<{ value: string | number; label: string }> | any;
 }
 
-const FormSelect: FunctionComponent<FormSelectProps> = ({ options, label, placeholder, disabled, isMulti = false, isClearable = false, valueMode = 'value', className, modeOption = 'default', addOnChange, singleLine = false }) => {
+const FormSelect: FunctionComponent<FormSelectProps> = ({ options, label, placeholder, disabled, isMulti = false, isClearable = false, valueMode = 'value', className, modeOption = 'default', addOnChange, singleLine = false, isSearchable = true }) => {
   const field = useFieldContext();
   const name = useMemo(() => field.name, [field.name]);
   const value = useMemo(() => field.state.value as string | number | undefined, [field.state.value]);
@@ -126,6 +128,7 @@ const FormSelect: FunctionComponent<FormSelectProps> = ({ options, label, placeh
         options={options}
         isMulti={isMulti}
         isClearable={isClearable}
+        isSearchable={isSearchable}
         closeMenuOnSelect={!isMulti}
         isDisabled={disabled}
         className='hover:active:border-none'

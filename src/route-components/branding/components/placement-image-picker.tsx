@@ -25,7 +25,7 @@ export const PlacementImagePicker = ({ images, placedUrls, selectedUrl, onPick }
           )}
         >
           <img src={url} alt="" decoding="async" className="h-full w-full object-cover" />
-          <PlacementMark isFilled={isFilled} className="absolute top-1.5 right-1.5" />
+          {!isFilled && <PlacementMark isFilled={false} className="absolute inset-x-0 bottom-0" />}
         </Button>
       )
     })}
