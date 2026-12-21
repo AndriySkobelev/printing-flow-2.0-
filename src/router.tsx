@@ -45,8 +45,9 @@ export const getRouter = () => {
     defaultNotFoundComponent: () => <div>Not Found</div>,
     // Also wraps every route in Suspense: anything that suspends shows this
     // inside the layout instead of blanking the app.
+    // Directly in body it is the static shell, which has no layout to fill.
     defaultPendingComponent: () => (
-      <div className="flex h-full items-center justify-center">
+      <div className="flex h-full items-center justify-center [body>&]:h-screen">
         <Spinner className="h-5 w-5" />
       </div>
     ),

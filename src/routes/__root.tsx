@@ -6,6 +6,10 @@ import {
 } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+// Every route shares one static shell. A stylesheet of a single route would be
+// missing from its <head> and break hydration, so all of them load here.
+import 'rc-image/assets/index.css'
+import 'simple-table-core/styles.css'
 import appCss from '../styles.css?url'
 import { type QueryClient } from '@tanstack/react-query'
 import { type ConvexReactClient } from 'convex/react'
@@ -75,6 +79,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
   }, [])
+
+  // The static shell is built with the default language, not the user's.
+  useEffect(() => {
+    document.documentElement.lang = i18n.language === 'ua' ? 'uk' : i18n.language
+  }, [i18n.language])
 
   useEffect(() => {
     const handler = () => {
