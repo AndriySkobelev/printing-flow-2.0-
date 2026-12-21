@@ -10,6 +10,7 @@ import {
   DrawerClose
 } from "./ui/drawer";
 import { Button } from "@/components/ui/button";
+import { useKeyboardFit } from "@/hooks/use-keyboard-fit";
 
 type FooterProps = {
   formId?: string,
@@ -46,6 +47,7 @@ const MyDrawer = ({
   outerClose = false,
   hideCloseButton = false,
   direction = 'bottom',
+  fitKeyboard = false,
 }: {
   open?: boolean,
   formId?: string,
@@ -54,6 +56,7 @@ const MyDrawer = ({
   isLoading?: boolean,
   outerClose?: boolean,
   hideCloseButton?: boolean,
+  fitKeyboard?: boolean,
   direction?: 'top' | 'bottom' | 'left' | 'right',
   title?: React.ReactNode,
   trigger?: React.ReactNode,
@@ -63,8 +66,10 @@ const MyDrawer = ({
   description?: React.ReactNode | null,
   setIsLoading?: (isLoading: boolean) => void,
 }) => {
+  const keyboardFit = useKeyboardFit(fitKeyboard)
+
   return (
-    <Drawer open={open} onOpenChange={setOpen} dismissible={outerClose} direction={direction}>
+    <Drawer open={open} onOpenChange={setOpen} dismissible={outerClose} direction={direction} repositionInputs={!fitKeyboard}>
       {
         trigger
         ? <DrawerTrigger asChild>
@@ -72,7 +77,7 @@ const MyDrawer = ({
           </DrawerTrigger>
         : null
       }
-      <DrawerContent className={clsx('flex flex-col', className)} direction={direction}>
+      <DrawerContent className={clsx('flex flex-col', className)} style={keyboardFit} direction={direction}>
         {
           isLoading && (
             <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-white/60 z-50 rounded-t-[10px]">

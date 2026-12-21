@@ -10,6 +10,9 @@ type DrawerOptions = {
   withForm?: boolean
   formId?: string
   outerClose?: boolean
+  // Size the sheet to the space above the keyboard instead of relying on vaul,
+  // which pushes a tall sheet off the top when the keyboard opens in steps.
+  fitKeyboard?: boolean
   className?: string
   direction?: 'top' | 'bottom' | 'left' | 'right'
   actionSubmit?: (data: any) => void
@@ -53,6 +56,7 @@ export const ContextDrawerComponent = ({ children }: { children: React.ReactNode
           setIsLoading={setIsLoading}
           className={drawer.className}
           outerClose={drawer.outerClose}
+          fitKeyboard={drawer.fitKeyboard}
           hideCloseButton={drawer.hideCloseButton}
           direction={drawer.direction}
           description={drawer.description}

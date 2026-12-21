@@ -22,8 +22,7 @@ export const usePlacementDialog = (brandingTaskId: string) => {
         content: <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">{content(closeDrawer)}</div>,
         outerClose: true,
         hideCloseButton: true,
-        // Constant height: after the keyboard closes vaul restores the height it
-        // first saw, which would squeeze a form that has grown since.
+        fitKeyboard: true,
         className: 'h-[92dvh]',
       })
       return

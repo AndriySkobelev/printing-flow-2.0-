@@ -32,6 +32,9 @@ export const PlacementInfoPanel = ({ placement, isViewerOpen }: Props) => {
       </Button>
       {createPortal(
         <div
+          // The viewer cancels every touchmove that reaches window, which would
+          // block scrolling the sizes with a finger.
+          onTouchMove={e => e.stopPropagation()}
           className={cn(
             'fixed right-0 bottom-28 z-[1100] max-w-[85vw] overflow-hidden rounded-l-xl border border-r-0 border-border bg-card transition-all duration-200 ease-out',
             !(isOpen && isViewerOpen) && 'invisible translate-x-full',
