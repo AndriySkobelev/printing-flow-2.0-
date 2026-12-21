@@ -16,6 +16,7 @@ import { type ConvexReactClient } from 'convex/react'
 import { Toaster } from '@/components/ui/sonner'
 import { setSSRLanguage } from '@/lib/i18n'
 import { AuthPropsType } from '@/contexts/auth';
+import { useGoogleSans } from '@/hooks/use-google-sans'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import StoreDevtools from '../lib/demo-store-devtools'
@@ -75,6 +76,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation()
   const router = useRouter();
+  useGoogleSans()
 
   useEffect(() => {
     if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
@@ -98,9 +100,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang={i18n.language} suppressHydrationWarning>
       <head>
         <HeadContent />
-        <link rel="preconnect" href="https://fonts.googleapis.com"/>
-        <link rel="preconnect" href="https://fonts.gstatic.com"/>
-        <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet"/>
       </head>
       <body>
         <Toaster />
