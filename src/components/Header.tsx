@@ -147,7 +147,7 @@ const navConfig: NavItem[] = [
 // --- styles ---------------------------------------------------------------
 
 const linkCls = (active: boolean) =>
-  `px-2 py-1 rounded-md text-sm font-light transition-colors flex items-center gap-1.5 ${
+  `px-2 py-1 rounded-md text-sm transition-colors flex items-center gap-1.5 ${
     active
       ? 'bg-white/20 text-white'
       : 'text-white/70 hover:text-white hover:bg-white/10'
