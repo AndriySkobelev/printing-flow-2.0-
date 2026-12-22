@@ -15,7 +15,7 @@ import { ContextDialogComponent } from './contexts/dialog'
 import { ContextDrawerComponent } from './contexts/drawer'
 import { AuthProvider } from './contexts/auth';
 import { Spinner } from './components/ui/spinner';
-import { LogoLoader } from './components/logo-loader';
+import { useHoldBootSplash } from './lib/boot-splash';
 
 // Create a new router instance
 export const getRouter = () => {
@@ -46,14 +46,15 @@ export const getRouter = () => {
     defaultNotFoundComponent: () => <div>Not Found</div>,
     // Also wraps every route in Suspense: anything that suspends shows this
     // inside the layout instead of blanking the app.
-    // Directly in body it is the static shell shown at start-up, which has no
-    // layout to fill and gets the logo instead of the spinner.
-    defaultPendingComponent: () => (
-      <div className="flex h-full items-center justify-center [body>&]:h-screen">
-        <Spinner className="h-5 w-5 [body>*>&]:hidden" />
-        <LogoLoader className="hidden [body>*>&]:block" />
-      </div>
-    ),
+    // Directly in body it is the static shell, which has no layout to fill.
+    defaultPendingComponent: () => {
+      useHoldBootSplash()
+      return (
+        <div className="flex h-full items-center justify-center [body>&]:h-screen">
+          <Spinner className="h-5 w-5" />
+        </div>
+      )
+    },
     context: {
       queryClient,
       auth: undefined!,

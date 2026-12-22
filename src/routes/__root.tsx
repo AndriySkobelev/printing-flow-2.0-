@@ -14,7 +14,9 @@ import appCss from '../styles.css?url'
 import { type QueryClient } from '@tanstack/react-query'
 import { type ConvexReactClient } from 'convex/react'
 import { Toaster } from '@/components/ui/sonner'
+import { BootSplash } from '@/components/boot-splash'
 import { setSSRLanguage } from '@/lib/i18n'
+import { iosStartupImageLinks } from '@/lib/ios-startup-images'
 import { AuthPropsType } from '@/contexts/auth';
 import { useGoogleSans } from '@/hooks/use-google-sans'
 
@@ -68,6 +70,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       { rel: 'manifest', href: '/manifest.json' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ...iosStartupImageLinks,
     ],
   }),
   shellComponent: RootDocument,
@@ -104,6 +107,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <Toaster />
         {children}
+        <BootSplash />
         {/* <TanStackDevtools
           config={{
             position: 'bottom-right',
