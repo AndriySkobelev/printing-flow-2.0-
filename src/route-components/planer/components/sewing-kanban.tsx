@@ -18,6 +18,7 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core'
 import { Button } from '@/components/ui/button'
+import { SegmentedControl } from '@/components/segmented-control'
 import { ActionsMenu } from '@/components/actions-menu'
 import { cn } from '@/lib/utils'
 import { DialogContext } from '@/contexts/dialog'
@@ -360,10 +361,10 @@ const DayColumn = ({ date, index, isToday, dayOff, sewer, sewerTasks, poolTasks,
 
   return (
     <div className={cn(
-      'flex flex-col min-w-56 lg:pointer-fine:min-w-40 flex-1 min-h-0 rounded-lg border bg-muted/20',
-      isToday && 'border-primary/50 bg-primary/5',
+      'flex flex-col min-w-56 lg:pointer-fine:min-w-40 flex-1 min-h-0 rounded-lg bg-card shadow-sm',
+      isToday && 'ring-1 ring-primary/50',
       dayOff && 'bg-muted/60',
-      dayOff && used > 0 && 'border-red-400',
+      dayOff && used > 0 && 'ring-1 ring-red-400',
     )}>
       {/* Header stays put; only the tasks below scroll. */}
       <div className="shrink-0 flex flex-col gap-2 px-2.5 pt-2 pb-2 border-b">
@@ -606,41 +607,40 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={() => { setDragging(null); markDragged() }}>
       <div className="flex flex-col h-full">
-        <div className="flex items-center gap-2 px-3 py-2 border-b shrink-0 overflow-x-auto [&>*]:shrink-0 lg:pointer-fine:flex-wrap lg:pointer-fine:overflow-visible">
+        <div className="flex items-center gap-2 px-3 py-2 shrink-0 overflow-x-auto [&>*]:shrink-0 lg:pointer-fine:flex-wrap lg:pointer-fine:overflow-visible">
           {toolbarStart}
-          <div className="flex items-center gap-1 rounded-lg bg-muted p-1">
-            {sewers.map(s => (
-              <Button
-                key={s.id}
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => s.id === sewer.id ? openCoefficient() : setSewer(s.id)}
-                title={s.id === sewer.id ? 'Змінити коефіцієнт' : undefined}
-                className={cn('h-auto gap-2 px-2.5 py-1', s.id === sewer.id && 'bg-background shadow-xs hover:bg-background')}
-              >
-                <span
-                  className="size-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold"
-                  style={{ background: s.color }}
-                >
-                  {s.name[0]}
-                </span>
-                <span className="flex flex-col items-start leading-tight">
-                  <span className="flex items-center gap-1 text-xs font-medium">
-                    <span>{s.name}</span>
-                    {(daysOff.get(s.id)?.size ?? 0) > 0 && <CalendarOff size={12} className="text-red-500" />}
+          <SegmentedControl
+            value={sewer.id}
+            onValueChange={setSewer}
+            onSelectedClick={openCoefficient}
+            options={sewers.map(s => ({
+              value: s.id,
+              title: s.id === sewer.id ? 'Змінити коефіцієнт' : undefined,
+              label: (
+                <>
+                  <span
+                    className="size-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold"
+                    style={{ background: s.color }}
+                  >
+                    {s.name[0]}
                   </span>
-                  <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground tabular-nums">
-                    <span>{weekCapacity(s.id) > 0 ? `${Math.round((weekLoad(s.id) / weekCapacity(s.id)) * 100)}%` : '—'}</span>
-                    <span className={cn('flex items-center gap-0.5', s.coefficient !== 1 && 'font-semibold text-foreground')}>
-                      <Gauge size={10} />
-                      <span>{`×${s.coefficient}`}</span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span className="flex items-center gap-1 text-xs font-medium">
+                      <span>{s.name}</span>
+                      {(daysOff.get(s.id)?.size ?? 0) > 0 && <CalendarOff size={12} className="text-red-500" />}
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground tabular-nums">
+                      <span>{weekCapacity(s.id) > 0 ? `${Math.round((weekLoad(s.id) / weekCapacity(s.id)) * 100)}%` : '—'}</span>
+                      <span className={cn('flex items-center gap-0.5', s.coefficient !== 1 && 'font-semibold text-foreground')}>
+                        <Gauge size={10} />
+                        <span>{`×${s.coefficient}`}</span>
+                      </span>
                     </span>
                   </span>
-                </span>
-              </Button>
-            ))}
-          </div>
+                </>
+              ),
+            }))}
+          />
 
           <Button type="button" variant="outline" size="sm" className="h-8 text-[13px]" onClick={openDaysOff}>
             <CalendarOff className="size-3.5" />
@@ -681,7 +681,7 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
         </div>
 
         {(backlog.length > 0 || noDay.length > 0) && (
-          <div className="flex gap-3 px-3 py-2 border-b bg-muted/20">
+          <div className="flex gap-3 px-3 py-2">
             {backlog.length > 0 && (
               <TaskStrip title={`Не розподілено (${backlog.length})`} className="text-muted-foreground">
                 {backlog.map(task => (
@@ -704,7 +704,7 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
           </div>
         )}
 
-        <div className="flex-1 min-h-0 overflow-x-auto p-3">
+        <div className="flex-1 min-h-0 overflow-x-auto px-3 pt-1 pb-3">
           <div className="flex gap-2 h-full">
             {days.map((d, i) => {
               const key = dayKey(d)

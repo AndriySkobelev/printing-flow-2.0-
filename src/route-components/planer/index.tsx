@@ -10,8 +10,8 @@ const Planner = () => {
   const [isListOpen, setIsListOpen] = useState(true)
 
   return (
-    <div className="flex h-full border rounded-lg bg-background">
-      <div className={cn('w-83 shrink-0 border-r', !isListOpen && 'max-lg:hidden pointer-coarse:hidden')}>
+    <div className="flex h-full">
+      <div className={cn('w-83 shrink-0', !isListOpen && 'max-lg:hidden pointer-coarse:hidden')}>
         <OrdersList selectedId={selectedId} onSelect={setSelectedId} />
       </div>
       <div className="flex-1 min-w-0 overflow-hidden">

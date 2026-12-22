@@ -7,13 +7,14 @@ import { api } from 'convex/_generated/api'
 import { type FunctionReturnType } from 'convex/server'
 import { type Id } from 'convex/_generated/dataModel'
 import { Search, Plus, PackagePlus, Minus, Undo2, SplitSquareHorizontal, UserPlus, Sparkles, CalendarDays } from 'lucide-react'
+import { Input } from '@/components/ui/input'
 import { format } from 'date-fns'
 import { uk } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { ExpandableSection } from '@/components/ui/expandable-section'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { SegmentedControl } from '@/components/segmented-control'
 import { ActionsMenu } from '@/components/actions-menu'
 import { MyPopover } from '@/components/my-popover'
 import { FilterMenu } from '@/components/filter-menu'
@@ -710,7 +711,7 @@ const OverrunCard = ({ task, sub }: { task: SewingTaskRow; sub: SubTaskRow }) =>
 
   return (
     <div
-      className="flex overflow-hidden rounded-lg border border-orange-200 bg-card hover:bg-muted/40 cursor-pointer transition-colors"
+      className="flex overflow-hidden rounded-md bg-card shadow-sm hover:bg-muted/40 cursor-pointer transition-colors"
       onClick={() => openDialog(taskDialog(task))}
     >
       <div className="w-0.75 shrink-0" style={{ backgroundColor: accent }} />
@@ -784,9 +785,8 @@ const SewingTaskCard = ({ task, isSelected, onSelect }: CardProps) => {
   return (
     <div
       className={cn(
-        'rounded-lg border transition-colors overflow-hidden',
-        isCustom && 'border-2',
-        isSelected ? 'border-primary' : isCustom ? 'border-violet-400' : 'border-border',
+        'rounded-md bg-card shadow-sm transition-colors overflow-hidden',
+        isSelected ? 'ring-1 ring-primary' : isCustom && 'ring-2 ring-violet-400',
       )}
     >
       {/* Header — always visible */}
@@ -897,32 +897,36 @@ export const OrdersList = ({ selectedId, onSelect }: Props) => {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="px-1.5 py-1.5 border-b shrink-0 flex items-center" style={{ minHeight: 41 }}>
-        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="w-full">
-          <TabsList className="w-full">
-            <TabsTrigger value="orders" className="flex-1 text-xs">Замовлення</TabsTrigger>
-            <TabsTrigger value="overrun" className="flex-1 gap-1 text-xs">
-              <PackagePlus size={12} className="text-orange-500" />
-              {`Надлишок (${overrunQty})`}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+      <div className="px-2 pt-2 shrink-0 flex items-center">
+        <SegmentedControl
+          value={tab}
+          onValueChange={setTab}
+          isStretched
+          className="w-full"
+          options={[
+            { value: 'orders', label: 'Замовлення' },
+            {
+              value: 'overrun',
+              label: <><PackagePlus size={12} className="text-orange-500" />{`Надлишок (${overrunQty})`}</>,
+            },
+          ]}
+        />
       </div>
 
-      <div className="px-1.5 py-1.5 border-b shrink-0 flex flex-col gap-1.5">
-        <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2 h-7">
-          <Search size={12} className="text-muted-foreground shrink-0" />
-          <input
+      <div className="px-2 py-3 shrink-0 flex flex-col gap-2">
+        <div className="relative">
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Пошук..."
-            className="flex-1 min-w-0 bg-transparent text-xs outline-none placeholder:text-muted-foreground/60"
+            className="h-[34px] bg-card pl-9 text-sm md:text-sm"
           />
         </div>
 
         {/* Filters */}
-        {tab === 'orders' && <div className="flex items-center gap-1.5 rounded-md bg-muted/40 px-1.5 py-1">
+        {tab === 'orders' && <div className="flex items-center gap-1.5">
           <FilterMenu
             label="Статус"
             options={STATUS_FILTER_OPTIONS.map((status) => ({
@@ -937,7 +941,7 @@ export const OrdersList = ({ selectedId, onSelect }: Props) => {
             }))}
             selected={statusFilter}
             onChange={setStatusFilter}
-            triggerClassName="bg-background"
+            triggerClassName="h-7 border-transparent bg-card shadow-xs"
           />
           <SubTaskDayPicker
             value={day}
@@ -949,8 +953,8 @@ export const OrdersList = ({ selectedId, onSelect }: Props) => {
                 size="sm"
                 title="Фільтр за днем пошиву"
                 className={cn(
-                  'h-6 shrink-0 gap-1 px-1.5 text-[11px] tabular-nums',
-                  day != null ? 'bg-primary/10 text-primary font-medium hover:bg-primary/15 hover:text-primary' : 'text-muted-foreground',
+                  'h-7 shrink-0 gap-1 px-2 text-[11px] tabular-nums shadow-xs',
+                  day != null ? 'bg-primary/10 text-primary font-medium hover:bg-primary/15 hover:text-primary' : 'bg-card text-muted-foreground',
                 )}
               >
                 <CalendarDays className="size-3" />
@@ -970,9 +974,10 @@ export const OrdersList = ({ selectedId, onSelect }: Props) => {
           )}
         </div>}
       </div>
+      <div className="mx-2 h-px shrink-0 bg-border" />
       <ScrollArea className="max-h-200">
         {tab === 'orders' ? (
-          <div className="flex-1 overflow-y-auto flex flex-col gap-1 p-1.5">
+          <div className="flex-1 overflow-y-auto flex flex-col gap-1.5 p-2">
             {filtered.length === 0 && (
               <p className="text-xs text-muted-foreground text-center mt-4">Немає завдань</p>
             )}
@@ -986,7 +991,7 @@ export const OrdersList = ({ selectedId, onSelect }: Props) => {
             ))}
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto flex flex-col gap-1 p-1.5">
+          <div className="flex-1 overflow-y-auto flex flex-col gap-1.5 p-2">
             {overrunFiltered.length === 0 && (
               <p className="text-xs text-muted-foreground text-center mt-4">Немає надлишку</p>
             )}
