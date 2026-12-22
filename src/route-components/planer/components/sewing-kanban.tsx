@@ -361,7 +361,7 @@ const DayColumn = ({ date, index, isToday, dayOff, sewer, sewerTasks, poolTasks,
 
   return (
     <div className={cn(
-      'flex flex-col min-w-56 lg:pointer-fine:min-w-40 flex-1 min-h-0 rounded-lg bg-card shadow-sm',
+      'flex flex-col min-w-56 lg:pointer-fine:min-w-40 flex-1 min-h-0 snap-start rounded-lg bg-card shadow-sm',
       isToday && 'ring-1 ring-primary/50',
       dayOff && 'bg-muted/60',
       dayOff && used > 0 && 'ring-1 ring-red-400',
@@ -704,7 +704,13 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
           </div>
         )}
 
-        <div className="flex-1 min-h-0 overflow-x-auto px-3 pt-1 pb-3">
+        <div
+          className={cn(
+            'flex-1 min-h-0 overflow-x-auto px-3 pt-1 pb-3 scroll-px-3 overscroll-x-contain',
+            // Snapping would fight the auto-scroll while a card is dragged to the edge.
+            !draggingId && 'snap-x snap-mandatory',
+          )}
+        >
           <div className="flex gap-2 h-full">
             {days.map((d, i) => {
               const key = dayKey(d)

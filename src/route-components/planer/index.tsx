@@ -11,8 +11,16 @@ const Planner = () => {
 
   return (
     <div className="flex h-full">
-      <div className={cn('w-83 shrink-0', !isListOpen && 'max-lg:hidden pointer-coarse:hidden')}>
-        <OrdersList selectedId={selectedId} onSelect={setSelectedId} />
+      <div
+        className={cn(
+          'w-83 shrink-0 overflow-hidden transition-[width,opacity,visibility] duration-300 ease-out',
+          !isListOpen && 'max-lg:invisible max-lg:w-0 max-lg:opacity-0 pointer-coarse:invisible pointer-coarse:w-0 pointer-coarse:opacity-0',
+        )}
+      >
+        {/* Fixed width, so the list slides away instead of squeezing. */}
+        <div className="h-full w-83">
+          <OrdersList selectedId={selectedId} onSelect={setSelectedId} />
+        </div>
       </div>
       <div className="flex-1 min-w-0 overflow-hidden">
         <SewingKanban
