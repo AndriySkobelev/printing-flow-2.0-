@@ -415,3 +415,16 @@ code {
   from { fill-opacity: 0.3; }
   to { fill-opacity: 1; }
 }
+
+/* An installed Android app launches on a screen Android draws for the whole
+   window, the icon in its centre, while the page starts below the status bar.
+   Measured on a phone: this size and lift put the logo right over the icon's
+   as it fades out. iPhones get plain launch images, so nothing to match there. */
+@media (display-mode: standalone) and (pointer: coarse) {
+  @supports not (-webkit-touch-callout: none) {
+    .boot-splash-logo {
+      width: 152px;
+      translate: 0 -17px;
+    }
+  }
+}

@@ -40,7 +40,7 @@ export const BootSplash = () => {
       )}
       onTransitionEnd={e => e.target === e.currentTarget && setPhase('gone')}
     >
-      <LogoLoader />
+      <LogoLoader className="boot-splash-logo" />
     </div>
   )
 }
