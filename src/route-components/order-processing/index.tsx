@@ -79,7 +79,7 @@ const ColorField = ({ form, index, specificationId }: {
     <form.AppField
       name={`lines[${index}].color`}
       children={(field: any) => (
-        <field.FormSelect label="Колір" className="flex-2 min-w-0" disabled={!specificationId} options={options} />
+        <field.FormSelect label="Колір" className="flex-2 min-w-0 max-md:basis-full" disabled={!specificationId} options={options} />
       )}
     />
   )
@@ -174,12 +174,15 @@ const OrderProcessing = ({ orderNumber }: { orderNumber?: string }) => {
 
   return (
     <Tabs key={orderNumber} defaultValue={orderNumber ? 'invoice' : 'processing'} className="flex h-full flex-col gap-0">
-      <TabsList className="mx-4 mt-3">
+      <TabsList className="mx-4 mt-3 mb-2 shrink-0 max-md:mx-3 max-md:max-w-[calc(100%-1.5rem)] max-md:justify-start max-md:overflow-x-auto max-md:[scrollbar-width:none]">
         <TabsTrigger value="processing">Прорахунок</TabsTrigger>
         <TabsTrigger value="price">Ціна послуг</TabsTrigger>
         <TabsTrigger value="registration">Реєстраційні дані</TabsTrigger>
         <TabsTrigger value="invoice">Рахунок</TabsTrigger>
       </TabsList>
+      {/* Overlaps the top of the scrolling content, so cards fade under the tabs
+          instead of being cut by a hard edge. */}
+      <div className="pointer-events-none relative z-10 -mb-4 h-4 shrink-0 bg-linear-to-b from-surface-page to-transparent" />
       <TabsContent value="price" className="min-h-0 overflow-y-auto p-3">
         <PrintPrice />
       </TabsContent>
@@ -198,14 +201,14 @@ const OrderProcessing = ({ orderNumber }: { orderNumber?: string }) => {
                 {(field) => (
                   <div className="flex flex-col gap-3">
                     {lines.map((line, i) => (
-                      <div key={i} className="flex flex-col gap-1">
-                        <div className="flex items-end gap-2">
+                      <div key={i} className="flex flex-col gap-1 max-md:border-b max-md:border-divider max-md:pb-3 max-md:last:border-b-0">
+                        <div className="flex items-end gap-2 max-md:flex-wrap">
                           <form.AppField
                             name={`lines[${i}].specificationId`}
                             children={(f) => (
                               <f.FormSelect
                                 label="Виріб"
-                                className="flex-3 min-w-0"
+                                className="flex-3 min-w-0 max-md:basis-full"
                                 options={specOptions}
                                 addOnChange={() => form.setFieldValue(`lines[${i}].color`, null)}
                               />
@@ -272,7 +275,7 @@ const OrderProcessing = ({ orderNumber }: { orderNumber?: string }) => {
             </section>
           </div>
 
-          <div className={cn(CARD, 'min-w-0 flex-1 lg:my-1 lg:mr-1')}>
+          <div className={cn(CARD, 'min-w-0 flex-1 lg:my-1 lg:mr-1 max-md:hidden')}>
             <WorkloadCalendar depts={['sewing', 'packaging']} data={workload.days} onRangeChange={workload.onRangeChange} />
           </div>
         </div>

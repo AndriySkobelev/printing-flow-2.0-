@@ -174,15 +174,15 @@ const PrintCalculation = ({ hidden, onTitleChange }: { hidden: boolean; onTitleC
                   const label = service.kind && service.kind !== 'print' ? LABELS[service.kind] : null
                   const price = servicePrices[i]
                   return (
-                    <div key={i} className="flex flex-col gap-1">
-                      <div className="flex items-end gap-1.5">
-                        <span className="mb-2.5 w-3 shrink-0 text-xs text-muted-foreground">{i + 1}</span>
+                    <div key={i} className="flex flex-col gap-1 max-md:border-b max-md:border-divider max-md:pb-3 max-md:last:border-b-0">
+                      <div className="flex items-end gap-1.5 max-md:flex-wrap">
+                        <span className="mb-2.5 w-3 shrink-0 text-xs text-muted-foreground max-md:hidden">{i + 1}</span>
                         <form.AppField
                           name={`services[${i}].kind`}
                           children={(f) => (
                             <f.FormSelect
                               label="Послуга"
-                              className="flex-2 min-w-28"
+                              className="flex-2 min-w-28 max-md:basis-full"
                               options={SERVICE_OPTIONS.map(o => ({
                                 ...o,
                                 isDisabled: o.value === 'print' && service.kind !== 'print' && printCount >= MAX_PRINTS_PER_ITEM,
