@@ -28,10 +28,13 @@ import { fmtDur, taskDurationMinutes, endDateColor, dayKey, dayToMs, weekDays, m
 import { useUpdateSewingSubTaskAssignee, useSetSewingSubTaskDay, useSplitSewingSubTask, useDaysOffByDay, type DayOff } from '../queries'
 import { SewerDaysOff } from './sewer-days-off'
 import { SewerCoefficient } from './sewer-coefficient'
+import { SewerAvatar } from './sewer-avatar'
+import { SewerPicker } from './sewer-picker'
+import { WeekPicker } from './week-picker'
+import { type Sewer } from '../types'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type Sewer = { id: string; name: string; color: string; coefficient: number }
 
 type KanbanTask = {
   id:                string
@@ -511,6 +514,7 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
 
   const daysOff      = useDaysOffByDay(days)
   const weekCapacity = (id: string) => DAY_CAPACITY * (days.length - (daysOff.get(id)?.size ?? 0))
+  const loadLabel = (id: string) => weekCapacity(id) > 0 ? `${Math.round((weekLoad(id) / weekCapacity(id)) * 100)}%` : '—'
 
   // Whole team for the shown week; work on a day without a sewer is shown apart.
   const teamUsed     = sewers.reduce((sum, s) => sum + weekLoad(s.id), 0)
@@ -607,9 +611,10 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={() => { setDragging(null); markDragged() }}>
       <div className="flex flex-col h-full">
-        <div className="flex items-center gap-2 px-3 py-2 shrink-0 overflow-x-auto [&>*]:shrink-0 lg:pointer-fine:flex-wrap lg:pointer-fine:overflow-visible">
+        <div className="flex items-center gap-2 px-3 py-2 shrink-0 md:overflow-x-auto [&>*]:shrink-0 lg:pointer-fine:flex-wrap lg:pointer-fine:overflow-visible">
           {toolbarStart}
           <SegmentedControl
+            className="max-md:hidden"
             value={sewer.id}
             onValueChange={setSewer}
             onSelectedClick={openCoefficient}
@@ -618,19 +623,14 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
               title: s.id === sewer.id ? 'Змінити коефіцієнт' : undefined,
               label: (
                 <>
-                  <span
-                    className="size-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold"
-                    style={{ background: s.color }}
-                  >
-                    {s.name[0]}
-                  </span>
+                  <SewerAvatar sewer={s} />
                   <span className="flex flex-col items-start leading-tight">
                     <span className="flex items-center gap-1 text-xs font-medium">
                       <span>{s.name}</span>
                       {(daysOff.get(s.id)?.size ?? 0) > 0 && <CalendarOff size={12} className="text-red-500" />}
                     </span>
                     <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground tabular-nums">
-                      <span>{weekCapacity(s.id) > 0 ? `${Math.round((weekLoad(s.id) / weekCapacity(s.id)) * 100)}%` : '—'}</span>
+                      <span>{loadLabel(s.id)}</span>
                       <span className={cn('flex items-center gap-0.5', s.coefficient !== 1 && 'font-semibold text-foreground')}>
                         <Gauge size={10} />
                         <span>{`×${s.coefficient}`}</span>
@@ -641,13 +641,19 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
               ),
             }))}
           />
+          <div className="flex flex-1 justify-center md:hidden">
+            <SewerPicker sewers={sewers} value={sewer} onChange={setSewer} onCoefficient={openCoefficient} getLoad={loadLabel} />
+          </div>
+          <div className="md:hidden">
+            <WeekPicker value={anchor} onChange={setAnchor} />
+          </div>
 
-          <Button type="button" variant="outline" size="sm" className="h-8 text-[13px]" onClick={openDaysOff}>
+          <Button type="button" variant="outline" size="sm" className="h-8 text-[13px] max-md:hidden" onClick={openDaysOff}>
             <CalendarOff className="size-3.5" />
             Вихідні
           </Button>
 
-          <div className="ml-auto flex flex-col items-end gap-0.5 text-xs" title={`${fmtDur(teamUsed)} з ${fmtDur(teamCapacity)}`}>
+          <div className="ml-auto flex flex-col items-end gap-0.5 text-xs max-md:hidden" title={`${fmtDur(teamUsed)} з ${fmtDur(teamCapacity)}`}>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground">Тиждень</span>
               <div className="w-24 h-1.5 rounded-full bg-muted overflow-hidden">
@@ -665,7 +671,7 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
             )}
           </div>
 
-          <Button variant="ghost" size="icon-sm" onClick={() => setAnchor(d => addDays(d, -7))}><ChevronLeft size={16} /></Button>
+          <Button variant="ghost" size="icon-sm" className="max-md:hidden" onClick={() => setAnchor(d => addDays(d, -7))}><ChevronLeft size={16} /></Button>
           <Button
             type="button"
             variant="ghost"
@@ -673,11 +679,25 @@ export const SewingKanban = ({ toolbarStart }: { toolbarStart?: React.ReactNode 
             disabled={isThisWeek}
             title={isThisWeek ? undefined : 'Повернутись до поточного тижня'}
             onClick={() => setAnchor(new UTCDate())}
-            className={cn('min-w-36 px-1 text-sm font-medium tabular-nums disabled:opacity-100', !isThisWeek && 'text-primary font-semibold')}
+            className={cn('min-w-36 px-1 text-sm max-md:hidden font-medium tabular-nums disabled:opacity-100', !isThisWeek && 'text-primary font-semibold')}
           >
             {`${format(days[0], 'dd.MM')} – ${format(days[4], 'dd.MM.yyyy')}`}
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={() => setAnchor(d => addDays(d, 7))}><ChevronRight size={16} /></Button>
+          <Button variant="ghost" size="icon-sm" className="max-md:hidden" onClick={() => setAnchor(d => addDays(d, 7))}><ChevronRight size={16} /></Button>
+        </div>
+
+        <div className="flex items-center gap-3 px-3 pb-2 text-xs md:hidden" title={`${fmtDur(teamUsed)} з ${fmtDur(teamCapacity)}`}>
+          <span className="text-muted-foreground">Тиждень</span>
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className={cn('h-full rounded-full', teamPct > 100 ? 'bg-red-500' : teamPct > 80 ? 'bg-amber-400' : 'bg-emerald-500')}
+              style={{ width: `${Math.min(100, teamPct)}%` }}
+            />
+          </div>
+          <span className={cn('font-semibold tabular-nums', teamPct > 100 ? 'text-red-500' : teamPct > 80 ? 'text-amber-500' : 'text-emerald-600')}>
+            {teamPct}%
+          </span>
+          {poolWeek > 0 && <span className="text-[11px] text-amber-700 tabular-nums">{`+${fmtDur(poolWeek)}`}</span>}
         </div>
 
         {(backlog.length > 0 || noDay.length > 0) && (

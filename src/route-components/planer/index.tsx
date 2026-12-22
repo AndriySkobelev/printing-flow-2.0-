@@ -30,7 +30,7 @@ const Planner = () => {
               variant="outline"
               size="icon-sm"
               title={isListOpen ? 'Сховати список' : 'Показати список'}
-              className="hidden shrink-0 max-lg:inline-flex pointer-coarse:inline-flex"
+              className="hidden shrink-0 max-lg:inline-flex pointer-coarse:inline-flex max-md:size-11 max-md:rounded-lg max-md:bg-card"
               onClick={() => setIsListOpen(open => !open)}
             >
               {isListOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}

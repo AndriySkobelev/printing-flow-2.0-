@@ -28,6 +28,7 @@ import { usePlannerStore } from '../store'
 import { taskDurationMinutes, fmtDur, endDateColor } from '../helpers'
 import { useUpdateSewingSubTaskAssignee, useSplitSewingSubTask, useUpdateSewingTaskStatus, useToggleSewingSubTaskExtraWork, useMergeSewingSubTaskIntoParent, useSetSewingSubTaskDay, useBulkAssignSewingSubTasks, useBulkSetSewingSubTaskDay, useBulkSetSewingSubTaskExtraWork } from '../queries'
 import { OrderInfoPanel } from './order-info-panel'
+import { useIsMobile } from '@/hooks/use-is-mobile'
 import { useSetCuttingTasksPlanedEndDate } from '../actions'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -262,7 +263,7 @@ const SubTaskItem = ({
         sub.isCustomSewing && 'border-l-4 border-l-violet-400',
       )}
     >
-      <div className="flex items-center gap-2 text-[13px]">
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <Checkbox checked={isSelected} onCheckedChange={onToggleSelect} className="bg-background" />
         {sub.isOverrun && <OverrunIcon orderNumber={taskMeta.orderNumber} size={13} />}
         {sub.isCustomSewing && (
@@ -282,16 +283,19 @@ const SubTaskItem = ({
         <span className="font-medium truncate flex-1 text-muted-foreground italic">
           {!isAssigned && 'Не призначено'}
         </span>
-        <span className="text-muted-foreground tabular-nums shrink-0">[{sub.quantity} шт]</span>
-        <span className="text-muted-foreground tabular-nums shrink-0">{fmtDur(durationMins)}</span>
-        <SubTaskDayPicker
-          value={sub.startDate}
-          onChange={(day) => setDay({ sewingSubTaskId: sub._id as any, day })}
-        />
-        <span className="flex items-center gap-1 shrink-0 text-[12px] text-muted-foreground">
-          <span className={cn('size-2 rounded-full shrink-0', STATUS_DOT[sub.status])} />
-          {STATUS_LABEL[sub.status] ?? sub.status}
-        </span>
+        {/* A second row on a phone, under the size and the sewer. */}
+        <div className="flex items-center gap-2 max-md:order-last max-md:basis-full max-md:pl-6">
+          <span className="text-muted-foreground tabular-nums shrink-0">[{sub.quantity} шт]</span>
+          <span className="text-muted-foreground tabular-nums shrink-0">{fmtDur(durationMins)}</span>
+          <SubTaskDayPicker
+            value={sub.startDate}
+            onChange={(day) => setDay({ sewingSubTaskId: sub._id as any, day })}
+          />
+          <span className="flex items-center gap-1 shrink-0 text-[12px] text-muted-foreground max-md:ml-auto">
+            <span className={cn('size-2 rounded-full shrink-0', STATUS_DOT[sub.status])} />
+            {STATUS_LABEL[sub.status] ?? sub.status}
+          </span>
+        </div>
         <ActionsMenu
           items={[
             {
@@ -485,7 +489,7 @@ const SewingTaskSubTasks = ({ taskId }: { taskId: string }) => {
       {task.subTasks.length > 0 && (
         <div
           className={cn(
-            'flex items-center gap-2 px-2 py-1.5 rounded-md bg-primary/5 border border-primary/20 transition-opacity',
+            'flex flex-wrap items-center gap-2 px-2 py-1.5 rounded-md bg-primary/5 border border-primary/20 transition-opacity',
             selected.length === 0 && 'opacity-60',
           )}
         >
@@ -616,7 +620,7 @@ const CutIssueDate = ({ cuttingTaskIds, value }: { cuttingTaskIds: Id<'cuttingTa
       onOpenChange={setOpen}
       align="end"
       trigger={
-        <Button type="button" variant="outline" size="sm" className={cn('h-7 shrink-0 text-xs', !value && 'text-muted-foreground')}>
+        <Button type="button" variant="ghost" size="sm" className={cn('h-7 shrink-0 gap-1.5 px-2 text-xs', !value && 'text-muted-foreground')}>
           <CalendarDays size={14} />
           <span>{value ? `Видача крою ${format(new UTCDate(value), 'dd.MM')}` : 'Видача крою'}</span>
         </Button>
@@ -640,37 +644,66 @@ const CutIssueDate = ({ cuttingTaskIds, value }: { cuttingTaskIds: Id<'cuttingTa
   )
 }
 
+// The cut handover date of the task, in the heading of the cutting progress on a
+// desktop and of the folded order on a phone.
+const CutIssue = ({ taskId }: { taskId: string }) => {
+  const { data: tasks = [] } = useQuery(convexQuery(api.queries.sewing.getSewingTasksWithCuttingProgress, {}))
+  const task = tasks.find((t) => t._id === taskId)
+  if (!task || task.cuttingTaskIds.length === 0) return null
+  return <CutIssueDate cuttingTaskIds={task.cuttingTaskIds} value={task.cutIssueDate} />
+}
+
 // Cutting progress of the task with its log entries, newest first.
-const CuttingHistory = ({ taskId }: { taskId: string }) => {
+const CuttingHistory = ({ taskId, withCutIssue = false }: { taskId: string; withCutIssue?: boolean }) => {
   const { data: tasks = [] } = useQuery(convexQuery(api.queries.sewing.getSewingTasksWithCuttingProgress, {}))
   const task = tasks.find((t) => t._id === taskId)
   if (!task) return null
 
   const { totalQty, completedQty, logs } = task.cuttingProgress
   return (
-    <div className="flex items-start gap-2 mb-3 pb-3 border-b">
-      <ExpandableSection title={`Розкрій · ${completedQty}/${totalQty} шт`} className="flex-1 min-w-0">
+    <div className="mb-3 pb-3 border-b">
+      <ExpandableSection
+        title={`Розкрій · ${completedQty}/${totalQty} шт`}
+        action={withCutIssue && <CutIssue taskId={taskId} />}
+      >
         <ProgressBar done={completedQty} total={totalQty} size="md" hex={task.fabricColorHex ?? '#6b7280'} />
         <CuttingLogsPanel logs={logs} />
       </ExpandableSection>
-      {task.cuttingTaskIds.length > 0 && <CutIssueDate cuttingTaskIds={task.cuttingTaskIds} value={task.cutIssueDate} />}
     </div>
   )
 }
 
-const SewingTaskDialog = ({ taskId, productionOrderId, itemIds }: SewingTaskDialogProps) => (
-  <div className="flex gap-4 max-h-[75vh]">
-    {/* Radix wraps content in a display:table div that grows to fit wide rows
-        (images, the sewers' week) and clips them — keep it at the column width. */}
-    <ScrollArea className="w-88 shrink-0 border-r pr-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
-      <OrderInfoPanel productionOrderId={productionOrderId} itemIds={itemIds} />
-    </ScrollArea>
-    <ScrollArea className="flex-1 min-w-0">
-      <CuttingHistory taskId={taskId} />
-      <SewingTaskSubTasks taskId={taskId} />
-    </ScrollArea>
-  </div>
-)
+const SewingTaskDialog = ({ taskId, productionOrderId, itemIds }: SewingTaskDialogProps) => {
+  const isMobile = useIsMobile()
+
+  // No room for the order beside the sub-tasks: it folds above them, and the
+  // whole dialog scrolls as one.
+  if (isMobile) {
+    return (
+      <div className="-mx-1 flex max-h-[75dvh] flex-col gap-3 overflow-y-auto px-1">
+        <ExpandableSection title="Замовлення" action={<CutIssue taskId={taskId} />}>
+          <OrderInfoPanel productionOrderId={productionOrderId} itemIds={itemIds} />
+        </ExpandableSection>
+        <CuttingHistory taskId={taskId} />
+        <SewingTaskSubTasks taskId={taskId} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex gap-4 max-h-[75vh]">
+      {/* Radix wraps content in a display:table div that grows to fit wide rows
+          (images, the sewers' week) and clips them — keep it at the column width. */}
+      <ScrollArea className="w-88 shrink-0 border-r pr-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+        <OrderInfoPanel productionOrderId={productionOrderId} itemIds={itemIds} />
+      </ScrollArea>
+      <ScrollArea className="flex-1 min-w-0">
+        <CuttingHistory taskId={taskId} withCutIssue />
+        <SewingTaskSubTasks taskId={taskId} />
+      </ScrollArea>
+    </div>
+  )
+}
 
 // Dialog of a sewing task's order — opened from the orders list and from kanban cards.
 export const sewingTaskDialog = ({ taskId, productionOrderId, itemIds, orderNumber, specName, isCustom }: SewingTaskDialogProps & {
@@ -679,12 +712,12 @@ export const sewingTaskDialog = ({ taskId, productionOrderId, itemIds, orderNumb
   isCustom:    boolean
 }) => ({
   title: (
-    <span className="flex items-center gap-1.5">
-      {isCustom && <Sparkles size={16} className="text-violet-500 shrink-0" />}
-      {`Замовлення #${orderNumber} · ${specName ?? ''}`}
+    <span className="flex items-start gap-1.5">
+      {isCustom && <Sparkles size={16} className="mt-0.5 text-violet-500 shrink-0" />}
+      {`#${orderNumber} · ${specName ?? ''}`}
     </span>
   ),
-  className: cn('sm:w-240 sm:max-w-240', isCustom && 'border-2 border-violet-400'),
+  className: 'sm:w-240 sm:max-w-240',
   noAutoFocus: true,
   hideCloseButton: true,
   content:   <SewingTaskDialog taskId={taskId} productionOrderId={productionOrderId} itemIds={itemIds} />,
@@ -786,12 +819,15 @@ const SewingTaskCard = ({ task, isSelected, onSelect }: CardProps) => {
     <div
       className={cn(
         'rounded-md bg-card shadow-sm transition-colors overflow-hidden',
-        isSelected ? 'ring-1 ring-primary' : isCustom && 'ring-2 ring-violet-400',
+        isCustom && 'border-r-2 border-violet-400',
       )}
     >
       {/* Header — always visible */}
       <div
-        className={cn('flex overflow-hidden cursor-pointer', isSelected ? 'bg-primary/5' : 'bg-card hover:bg-muted/40')}
+        className={cn(
+          'flex overflow-hidden cursor-pointer',
+          isSelected ? 'bg-primary/5' : 'bg-card hover:bg-muted/40',
+        )}
         onClick={() => { onSelect(task._id); handleOpenSubTasks() }}
       >
         <div className="w-0.75 shrink-0" style={{ backgroundColor: accent }} />
