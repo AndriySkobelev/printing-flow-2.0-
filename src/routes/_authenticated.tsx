@@ -1,4 +1,4 @@
-import { Spinner } from '@/components/ui/spinner';
+import { LogoLoader } from '@/components/logo-loader';
 import { useAuth } from '@/hooks/auth-hooks';
 import { createFileRoute, Outlet, useLocation, useRouter } from '@tanstack/react-router'
 import { useEffect } from 'react';
@@ -25,7 +25,7 @@ function RouteComponent() {
   // Wait for the user record too, so an unapproved user never sees the app.
   if (isLoading || !isAuthenticated || user === undefined) {
     return <div className='flex justify-center gap-2 items-center w-screen h-screen'>
-      <Spinner className='h-5 w-5'/>
+      <LogoLoader />
     </div>
   }
 
