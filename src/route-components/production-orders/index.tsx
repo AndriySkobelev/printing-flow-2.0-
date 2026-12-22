@@ -13,9 +13,9 @@ import { useCreateProductionOrder, useDeleteProductionOrder, useDeleteProduction
 import { Button } from '@/components/ui/button'
 import { useCan } from '@/hooks/use-can'
 import { Input } from '@/components/ui/input'
-import Divider from '@/components/ui/divider'
 import { DialogContext } from '@/contexts/dialog'
 import { ActionsMenu, type ActionItem } from '@/components/actions-menu'
+import { FilterMenu, type FilterMenuOption } from '@/components/filter-menu'
 import CreateOrderForm from './forms/create-order'
 import { cn } from '@/lib/utils'
 import { ProgressBar } from '@/components/progress-bar'
@@ -288,17 +288,11 @@ const headers: HeaderObject[] = [
   },
 ]
 
-// ─── Status filter pills ───────────────────────────────────────────────────────
+// ─── Status filter ─────────────────────────────────────────────────────────────
 
-const STATUS_FILTERS: Array<{ key: StatusKey | null; label: string }> = [
-  { key: null,            label: 'Усі' },
-  { key: 'new',           label: 'Нові' },
-  { key: 'on_production', label: 'У виробництві' },
-  { key: 'in_progress',   label: 'В роботі' },
-  { key: 'dispatched',    label: 'Відправлено' },
-  { key: 'done',          label: 'Виконано' },
-  { key: 'cancelled',     label: 'Скасовано' },
-]
+const STATUS_OPTIONS: FilterMenuOption<StatusKey>[] = (
+  ['new', 'on_production', 'in_progress', 'dispatched', 'done', 'cancelled'] as const
+).map(key => ({ value: key, label: <StatusBadge status={key} /> }))
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -307,7 +301,7 @@ const ProductionOrdersPage = () => {
   const { openDialog, closeDialog } = useContext(DialogContext)
   const [inputValue, setInputValue] = useState('')
   const [search, setSearch] = useState<string | undefined>(undefined)
-  const [status, setStatus] = useState<StatusKey | null>('new')
+  const [statuses, setStatuses] = useState<StatusKey[]>(['new'])
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
@@ -368,7 +362,7 @@ const ProductionOrdersPage = () => {
   const { data, isLoading } = useQuery(
     convexQuery(api.queries.orders.getAllProductionOrdersWithProgress, {
       search: search || undefined,
-      status: status ?? undefined,
+      statuses,
     })
   )
   const rows = useMemo(() => data ?? [], [data])
@@ -387,9 +381,9 @@ const ProductionOrdersPage = () => {
   return (
     <div className="flex flex-col h-full p-3 gap-3">
       <div className="flex items-center justify-between shrink-0">
-        <h1 className="text-base font-semibold">Виробничі замовлення</h1>
+        <h1 className="text-base font-semibold">Замовлення</h1>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" className="h-7 px-2" disabled={isSyncing} onClick={() => syncOrders()}>
+          <Button size="sm" variant="ghost" className="h-7 px-2 bg-card shadow-xs" disabled={isSyncing} onClick={() => syncOrders()}>
             <RefreshCw size={14} className={cn(isSyncing ? 'animate-spin' : '')}/>
             KeyCRM
           </Button>
@@ -401,39 +395,23 @@ const ProductionOrdersPage = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 flex-wrap">
-      <form
-          className="flex items-center gap-1"
+      <div className="flex items-center gap-2 shrink-0">
+        <FilterMenu label="Статус" options={STATUS_OPTIONS} selected={statuses} onChange={setStatuses} triggerClassName="h-[34px] border-transparent bg-card px-3 text-xs shadow-xs" />
+        <form
+          className="flex flex-1 items-center gap-1.5 md:flex-none"
           onSubmit={e => { e.preventDefault(); handleSearch() }}
         >
           <Input
             value={inputValue}
             onChange={e => setInputValue(e.target.value)}
+            enterKeyHint="search"
             placeholder="№ замовлення"
-            className="h-7 text-xs w-52"
+            className="h-[34px] bg-card text-sm md:w-64 md:text-sm"
           />
-          <Button type="submit" variant="secondary" size="sm" className="h-7 px-2">
-            <Search size={14} />
+          <Button type="submit" variant="ghost" aria-label="Пошук" className="size-[34px] shrink-0 bg-card p-0 shadow-xs">
+            <Search size={16} />
           </Button>
         </form>
-        <Divider type="vertical" className="h-4 mx-4" />
-        {/* Status filter */}
-        <div className="flex items-center gap-1">
-          {STATUS_FILTERS.map(({ key, label }) => (
-            <button
-              key={String(key)}
-              type="button"
-              onClick={() => setStatus(key)}
-              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                status === key
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'border-border text-muted-foreground hover:text-foreground hover:border-foreground/30'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <div

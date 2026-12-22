@@ -269,11 +269,13 @@ async function createPackagingTasks(ctx: MutationCtx, { productionOrderId, keycr
 export const getAllProductionOrdersWithProgress = query({
   args: {
     search: v.optional(v.string()),
-    status: v.optional(productionOrderStatusV),
+    statuses: v.optional(v.array(productionOrderStatusV)),
   },
-  handler: async (ctx, { search, status }) => {
-    let orders = status
-      ? await ctx.db.query('productionOrders').withIndex('by_status', q => q.eq('status', status)).collect()
+  handler: async (ctx, { search, statuses }) => {
+    let orders = statuses?.length
+      ? (await Promise.all(statuses.map(status =>
+          ctx.db.query('productionOrders').withIndex('by_status', q => q.eq('status', status)).collect()
+        ))).flat()
       : await ctx.db.query('productionOrders').collect()
 
     if (search) {

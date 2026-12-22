@@ -105,20 +105,20 @@ export const ProductGroup = memo(({ items, productionOrderId, readOnly }: { item
   }, [selectedIds, items, updateSelected, openDialog, closeDialog, clearSelection])
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="pl-0">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex min-h-0 flex-1 flex-col">
         {!readOnly && (
           <div className={
-            clsx("flex items-center gap-2 px-2.5 py-1.5 mb-1.5 rounded-md bg-primary/5 border border-primary/20 opacity-30 transition-opacity",
+            clsx("flex items-center gap-2 mb-2 overflow-x-auto opacity-30 transition-opacity [scrollbar-width:none] [&>*]:shrink-0",
               selectedIds.size > 0 && 'opacity-100'
             )
           }>
             <Button
               size="sm"
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={handleConfigureSelected}
-              className="h-7 text-xs border-primary/30 text-primary hover:bg-primary/10"
+              className="h-7 bg-card text-xs shadow-xs"
             >
               {`Налаштувати вибрані (${selectedIds.size})`}
             </Button>
@@ -137,8 +137,9 @@ export const ProductGroup = memo(({ items, productionOrderId, readOnly }: { item
             </Button>}
           </div>
         )}
+        <div className="min-h-0 flex-1">
         <AppTable
-          height={600}
+          height="100%"
           key={tableKey}
           ref={tableRef}
           hideHeader={true}
@@ -149,6 +150,7 @@ export const ProductGroup = memo(({ items, productionOrderId, readOnly }: { item
           getRowId={({ row }) => (row as OrderItem)._id}
           defaultHeaders={itemHeaders(nestedTableRef, handleNestedSelect, readOnly)}
         />
+        </div>
       </div>
     </div>
   )
