@@ -101,8 +101,9 @@ export default function MyDialog({
               </div>
             )
           }
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
+          <DialogHeader className="text-left">
+            {/* The close cross is absolutely placed in the corner; keep the title clear of it. */}
+            <DialogTitle className="pr-6 break-words">{title}</DialogTitle>
             <div className="text-sm text-primary">{description}</div>
           </DialogHeader>
           {content}
