@@ -1,15 +1,9 @@
 import { type ReactNode, useMemo, useState } from 'react'
-import { ListFilter, X } from 'lucide-react'
+import { Check, ListFilter, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuCheckboxItem,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu'
+import { MyPopover } from '@/components/my-popover'
 
 export type FilterMenuOption<T extends string> = {
   value:   T
@@ -26,7 +20,9 @@ type Props<T extends string> = {
   triggerClassName?:  string
 }
 
-// Multi-select filter dropdown: a "Label (n)" button with checkable options.
+// Multi-select filter: a "Label (n)" button with checkable options. A popover,
+// not a dropdown menu: the menu is modal and locks the whole page while open,
+// which made big pages like the planner stutter.
 export const FilterMenu = <T extends string>({
   label, options, selected, onChange, searchPlaceholder, triggerClassName,
 }: Props<T>) => {
@@ -41,8 +37,11 @@ export const FilterMenu = <T extends string>({
     onChange(selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value])
 
   return (
-    <DropdownMenu onOpenChange={open => { if (!open) setSearch('') }}>
-      <DropdownMenuTrigger asChild>
+    <MyPopover
+      align="start"
+      onOpenChange={open => { if (!open) setSearch('') }}
+      className="w-48 gap-0 p-1"
+      trigger={
         <Button
           size="sm"
           variant="outline"
@@ -51,50 +50,60 @@ export const FilterMenu = <T extends string>({
           <ListFilter size={10} className="mr-1" />
           {label}{selected.length > 0 ? ` (${selected.length})` : ''}
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-48">
-        {searchPlaceholder && (
-          <div className="p-1">
-            <Input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => e.stopPropagation()}
-              placeholder={searchPlaceholder}
-              className="h-7 text-xs"
-              autoFocus
-            />
-          </div>
-        )}
-        <div className="max-h-56 overflow-y-auto">
-          {visible.length === 0 && (
-            <p className="text-xs text-muted-foreground text-center py-2">Нічого не знайдено</p>
+      }
+      content={
+        <>
+          {searchPlaceholder && (
+            <div className="p-1">
+              <Input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="h-7 text-xs"
+                autoFocus
+              />
+            </div>
           )}
-          {visible.map(opt => (
-            <DropdownMenuCheckboxItem
-              key={opt.value}
-              checked={selected.includes(opt.value)}
-              onSelect={e => e.preventDefault()}
-              onCheckedChange={() => toggle(opt.value)}
-            >
-              {opt.label}
-            </DropdownMenuCheckboxItem>
-          ))}
-        </div>
-        {selected.length > 0 && (
-          <>
-            <DropdownMenuSeparator />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onChange([])}
-              className="w-full justify-start gap-2 px-2 h-auto py-1.5 text-xs font-normal text-muted-foreground"
-            >
-              <X size={12} /> Скинути фільтр
-            </Button>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <div className="max-h-56 overflow-y-auto">
+            {visible.length === 0 && (
+              <p className="text-xs text-muted-foreground text-center py-2">Нічого не знайдено</p>
+            )}
+            {visible.map(opt => {
+              const isChecked = selected.includes(opt.value)
+              return (
+                <Button
+                  key={opt.value}
+                  type="button"
+                  variant="ghost"
+                  role="menuitemcheckbox"
+                  aria-checked={isChecked}
+                  onClick={() => toggle(opt.value)}
+                  className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-sm font-normal"
+                >
+                  <span className="flex size-4 shrink-0 items-center justify-center">
+                    {isChecked && <Check className="size-4" />}
+                  </span>
+                  {opt.label}
+                </Button>
+              )
+            })}
+          </div>
+          {selected.length > 0 && (
+            <>
+              <div className="-mx-1 my-1 h-px bg-border" />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onChange([])}
+                className="w-full justify-start gap-2 px-2 h-auto py-1.5 text-xs font-normal text-muted-foreground"
+              >
+                <X size={12} /> Скинути фільтр
+              </Button>
+            </>
+          )}
+        </>
+      }
+    />
   )
 }
