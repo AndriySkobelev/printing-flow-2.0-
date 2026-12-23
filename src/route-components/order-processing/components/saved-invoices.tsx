@@ -93,12 +93,20 @@ export const SavedInvoices = ({ currentId, onSelect, onNew, onDeleted }: {
                 className="h-auto min-w-0 flex-1 justify-start gap-3 rounded-none px-3 py-1.5 text-left font-normal"
                 onClick={() => onSelect(invoice)}
               >
-                <span className="w-24 shrink-0 font-medium tabular-nums">{`№ ${invoice.orderNumber || 'б/н'}`}</span>
-                <span className="min-w-0 flex-1 truncate">{invoice.payer.name || '—'}</span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{invoice.date ? format(new Date(invoice.date), 'dd.MM.yyyy') : ''}</span>
-                <span className="w-28 shrink-0 text-right tabular-nums">{formatMoney(invoice.total)}</span>
+                {/* Phone: number and sum, payer and date below. From md the inner
+                    rows dissolve into one line, the sum moved to its end. */}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:gap-3">
+                  <span className="flex items-center justify-between gap-3 md:contents">
+                    <span className="shrink-0 font-medium tabular-nums md:w-24">{`№ ${invoice.orderNumber || 'б/н'}`}</span>
+                    <span className="shrink-0 tabular-nums md:order-last md:w-28 md:text-right">{formatMoney(invoice.total)}</span>
+                  </span>
+                  <span className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground md:contents">
+                    <span className="min-w-0 flex-1 truncate md:text-sm md:text-foreground">{invoice.payer.name || '—'}</span>
+                    <span className="shrink-0 tabular-nums">{invoice.date ? format(new Date(invoice.date), 'dd.MM.yyyy') : ''}</span>
+                  </span>
+                </span>
               </Button>
-              <span className="flex w-28 shrink-0 items-center justify-end">
+              <span className="flex shrink-0 items-center justify-end md:w-28">
                 <FileLink url={invoice.invoiceUrl} title="Рахунок" icon={<FileText className="size-4" />} />
                 <WaybillsMenu waybills={invoice.waybills} />
                 <Button
